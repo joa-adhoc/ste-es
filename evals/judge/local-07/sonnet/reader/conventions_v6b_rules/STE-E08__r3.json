@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "¿Podés mostrarme un ejemplo concreto de cómo quedaría la skill para mi caso, con los defaults del modelo y la llamada a odoo_create que haría? Y para el criterio (b2), ¿qué sería en la práctica un 'permiso propio más acotado' y cómo sé si mi tool lo tiene?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Dijiste que va como skill salvo que cumpla (b2), pero no me quedó claro qué cuenta como 'permiso propio más acotado' ni cómo verifico si mi tool lo tiene. ¿Podés explicarlo con un ejemplo concreto de un caso que sí califique y uno que no, y decirme dónde se define ese permiso?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": false,
+   "type": null,
+   "followup": null
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": false,
+ "unanimous_first": true,
+ "type": "ejemplo",
+ "followup": "¿Podés mostrarme un ejemplo concreto de cómo quedaría la skill para mi caso, con los defaults del modelo y la llamada a odoo_create que haría? Y para el criterio (b2), ¿qué sería en la práctica un 'permiso propio más acotado' y cómo sé si mi tool lo tiene?",
+ "followup_answer": "**Ejemplo de skill.** Uso `project.task` y sus campos como ejemplo inventado. Reemplazalos por tu modelo real. Tampoco verifiqué el formato exacto del archivo de skill ni la firma de `odoo_create`, así que adaptalos a lo que ya usás.\n\n```markdown\n---\nname: crear-tarea-soporte\ndescription: Crea una tarea de soporte con los valores por defecto del equipo. Usar cuando piden \"abrir una tarea de soporte\".\n---\n\n# Crear tarea de soporte\n\n1. Pedí a la persona el nombre y el cliente. El resto no se pregunta.\n2. Buscá los ids que dependen de la base (no los hardcodees):\n   - `odoo_search_read` en `project.project`, dominio `[(\"name\", \"=\", \"Soporte\")]`, campos `[\"id\"]`.\n   - `odoo_search_read` en `project.task.type`, dominio `[(\"name\", \"=\", \"Nuevo\")]`, campos `[\"id\"]`.\n3. Creá la tarea:\n\n   odoo_create(\n     model=\"project.task\",\n     values={\n       \"name\": \"<nombre que dio la persona>\",\n       \"partner_id\": <id del cliente>,\n       \"project_id\": <id del paso 2>,\n       \"stage_id\": <id del paso 2>,\n       \"priority\": \"0\",\n     },\n   )\n\n4. Contestá con el link al registro: `https://www.adhoc.inc/odoo/project.task/<id>`.\n```\n\nLos defaults fijos van en la llamada. Los que cambian entre bases se buscan primero, como en el paso 2.\n\n**Qué es un permiso más acotado (b2).** Es que la tool pase por una whitelist más fina que la del camino genérico. Los ejemplos del texto son dos:\n- `odoo_copy` usa el permiso `create` en vez de `execute`.\n- `odoo_message_post` usa un permiso propio según el `messaging_mode` del workspace, en vez de `execute` por modelo.\n\nHay (b2) cuando hacer lo mismo con tools genéricas exige un permiso más amplio que el de tu tool.\n\n**Cómo saber si tu tool lo tiene.** Hacé esta prueba:\n1. Escribí la llamada genérica equivalente. En tu caso es `odoo_create` sobre ese modelo.\n2. Fijate qué permiso pide esa llamada. Es `create`.\n3. Fijate qué permiso pediría tu tool.\n4. Si pide lo mismo o algo más amplio, no es (b2). Solo lo es si el camino genérico pide más que el tuyo.\n\nComo tu tool es un `odoo_create` con defaults, el genérico ya pide `create`, que es lo más acotado posible. Por eso no creo que tengas (b2), y la skill es lo correcto.\n\nNo verifiqué dónde se declara la whitelist de cada tool, porque no tengo el código. Antes de decidir, mirá cómo la declaran `odoo_copy` y `odoo_message_post`.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12145,
+  "cache_read_input_tokens": 17837,
+  "output_tokens": 1521,
+  "output_tokens_details": {
+   "thinking_tokens": 498
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12145,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1521,
+    "cache_read_input_tokens": 17837,
+    "cache_creation_input_tokens": 12145,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12145
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "5dfae1f541"
+ }
+}

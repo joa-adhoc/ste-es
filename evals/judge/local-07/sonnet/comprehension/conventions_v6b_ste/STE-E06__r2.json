@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Lo más probable es que los dos worktrees compartan la misma base de tests local: al correr los tests, la rama del compañero aplicó sus migraciones ahí y alguna borró o renombró columnas que tu código todavía lee. El texto aclara que no lo verificó en la máquina del usuario y que vale solo si el otro worktree está en la misma máquina.",
+  "No. El lock de `make test` evita que los tests corran a la vez, pero no separa el esquema de la base, así que no previene este problema.",
+  "Dale a tu worktree una base propia: 1) `cp -n tuqui_core/.env.test.local.example tuqui_core/.env.test.local`; 2) en `.env.test.local`, apuntá la conexión a una base con nombre propio del worktree (puede que tengas que crearla); 3) armala desde cero con `make migrate-reset` (unos 3 segundos) y volvé a correr `make test`. Antes del paso 3, revisá en el `Makefile` qué base usa `migrate-reset`, porque vacía la base a la que apunta y el texto no dice que lea `.env.test.local`; si es la compartida o la de desarrollo, no lo corras así. No uses `npx supabase db reset` (aborta por prefijos de migración repetidos). Repetí esto en cada worktree nuevo y dejá el lock como está; para correr en paralelo hace falta además un `REDIS_URL` con índice propio (ni 0 ni 15) y un `TEST_LOCK` distinto."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "6f9938afd5",
+  "control": "d71584ce60"
+ }
+}

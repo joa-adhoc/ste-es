@@ -1,0 +1,47 @@
+{
+ "case": "STE-E05",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "No, ya no sigue así: ahora, mientras iterás y antes de pushear, corrés local solo lo que tocaste (`make test ARGS=<lo que tocaste>` + `make lint`), y la suite completa queda para CI.\n\n**Por qué cambió:** la regla vieja se apoyaba en que CI no devolvía el resultado antes de lo que tardaba una corrida local. El job de `test` bajó de ~11 a ~4 minutos (bcrypt configurable en tests, PR #829, y runners arm64). Además, CI corre en paralelo con tu trabajo, mientras que la corrida local completa te bloquea la máquina.\n\n**Cuándo conviene igual correrla entera:**\n- **Cambios transversales:** si tocás `config`, `db.pool`, `chat.agent`, `workspaces.service` o `billing.service`, arrastrás ~76% de los archivos de test, y \"lo que tocaste\" deja de ser un subconjunto útil.\n- **Agentes de IA:** una sola vez antes de entregar, no en cada iteración. No tienen el criterio del autor para elegir el subconjunto, e iterar contra CI genera pushes de ruido.\n\nSi algo falla en CI y no sabés por qué, reproducilo local antes de volver a pushear.\n\nOjo con la excepción para agentes: mis convenciones dicen que las suites largas no se corren en la máquina del dev ni en el workspace managed, sino que las corre CI. Choca con el material; si el repo quiere esa excepción, tiene que estar declarada donde se revisa (`AGENTS.md §Overrides` o un ADR). No verifiqué si lo está.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10840,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 567,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10840,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 567,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10840,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10840
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

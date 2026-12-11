@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**El error sale al borrar una recepción vacía que Odoo crea al reconfirmar, no la recepción real (412, WH/IN/00098).** `stock_ux` bloquea ese borrado y toda la confirmación se deshace.\n\n**Qué pasó**\n\n1. El 11/11 se confirmó la orden, se recibieron las 2 unidades y después se canceló y se volvió a borrador.\n2. Al confirmar de nuevo, Odoo crea una recepción nueva. Infiero que queda sin movimientos porque las 2 unidades ya figuran recibidas.\n3. Odoo intenta borrarla, y «Recepciones» tiene activado «Bloquear eliminación de traslados».\n4. Por eso 415 y 416 no existen: cada intento consume un número y después se deshace.\n\n**Cómo regularizar (primero en una copia de la base)**\n\n1. En Inventario → Configuración → Tipos de operación → Recepciones, desmarcar «Bloquear eliminación de traslados».\n2. Confirmar P00231.\n3. Volver a marcar la opción enseguida, porque mientras tanto la protección queda desactivada para todas las recepciones.\n4. Verificar:\n   - La orden queda como «Orden de compra», sin recepciones nuevas.\n   - Sigue con 2 recibidas y 2 facturadas.\n   - El stock del producto no cambió.\n   - BILL/2026/11/0007 sigue contabilizada y vinculada.\n\nNo probé estos pasos. La confirmación puede además pedir aprobación o actualizar la fecha de confirmación, así que conviene mirarlo en la copia.\n\nPara no desajustar nada, no devolver ni volver a recibir la mercadería, no tocar la factura y no rehacer la orden.\n\n**Respuesta sugerida al cliente**\n\n> El error no viene de tu recepción WH/IN/00098. Al volver a confirmar, el sistema intenta borrar una recepción vacía y una protección lo impide. Vamos a probar la solución en una copia antes de aplicarla. Mientras tanto, no hagas devoluciones, recepciones ni cambios en la factura.\n\n**Preguntas abiertas**\n\n- ¿Por qué Odoo dejó cancelar una orden con recepción hecha y factura contabilizada? No se leyó ese código.\n- ¿`stock_ux` debería permitir borrar un traslado en borrador y sin movimientos? A mi criterio sí, y habría que reportarlo a quien mantiene el módulo.\n\nTrabajé solo con el material que pegaste, sin consultar la base. Tampoco pude cargar el contexto de Adhoc, porque `tuqui-adhoc` no está disponible en esta sesión; para darlo de alta, usá `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11245,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2579,
+  "output_tokens_details": {
+   "thinking_tokens": 1628
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11245,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2579,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11245,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11245
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

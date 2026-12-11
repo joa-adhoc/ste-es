@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": false,
+   "type": null,
+   "followup": null
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "Mi PR trae las dos cosas juntas. ¿Cómo saco el `DROP COLUMN` de staging antes del tren: revierto todo el PR y lo vuelvo a subir en dos, o hago un PR que borre solo esa migración? ¿Y qué pasa si la migración ya corrió en staging?"
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Mi PR ya trae las dos cosas juntas (agrega `members.locale` y borra `members.lang`) y ya está mergeado en staging. Entonces, ¿qué pasa en concreto con ese PR si no lo separo: se saltea el tren, sale igual o se rompe algo? Además, la fecha no me cierra: te dije que hoy es miércoles y vos decís que es viernes 11/12. ¿En qué te basás, y cuándo llega cada cosa según el día en que estemos?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": false,
+ "unanimous_first": false,
+ "type": "ejemplo",
+ "followup": "Mi PR trae las dos cosas juntas. ¿Cómo saco el `DROP COLUMN` de staging antes del tren: revierto todo el PR y lo vuelvo a subir en dos, o hago un PR que borre solo esa migración? ¿Y qué pasa si la migración ya corrió en staging?",
+ "followup_answer": "**Hacé un PR nuevo que saque solo la migración del `DROP COLUMN`. No reviertas todo el PR.** El código y la columna `members.locale` tienen que seguir. Es lo más simple, pero el extracto no define el método, así que es mi recomendación y no una regla.\n\n1. Antes que nada, mirá si el tren del jueves 10/12 ya corrió y si `main` tiene tu PR. Con el CI de staging en verde, el código y el `DROP` ya llegaron juntos a prod. En ese caso sacar la migración no sirve: la columna ya no existe en prod. Avisale a jjs hoy, porque un hotfix manual solo va con su aprobación.\n2. Si el tren no llegó a correr (CI rojo, por ejemplo), el PR que saca la migración tiene que entrar a staging antes del próximo tren, el martes 15/12 a las 12 UTC (9:00 hora argentina). Después subí el `DROP COLUMN` en otro PR, para el tren siguiente.\n\n**Si la migración ya corrió en staging**, sacar el archivo no la deshace. La columna `members.lang` ya no está en staging y la herramienta de migraciones la tiene anotada como aplicada. Hay que restaurar la columna y sus datos en staging, con un backup o con una migración nueva que la recree. Después, el `DROP` vuelve en su PR del tren siguiente.\n\nNo verificado: el extracto no dice cómo corren las migraciones en staging ni cómo se deshacen. Preguntale a jjs o a quien opere staging antes de tocar la base.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11216,
+  "cache_read_input_tokens": 17837,
+  "output_tokens": 1164,
+  "output_tokens_details": {
+   "thinking_tokens": 618
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11216,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1164,
+    "cache_read_input_tokens": 17837,
+    "cache_creation_input_tokens": 11216,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11216
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "72dac3f56f"
+ }
+}

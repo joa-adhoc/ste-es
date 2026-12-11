@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El ticket 140512 es un **error transitorio del despliegue**, no un bug que siga activo. Durante unos minutos, un servidor con el código viejo atendió contra la base ya actualizada. En el pod B, con la imagen nueva, no hubo errores entre las 15:09 y las 15:30 UTC.\n\n**Qué pasó (2026-11-04, UTC)**\n\n| Hora | Hecho |\n|---|---|\n| 15:06:29 | Arranca el pod A. |\n| 15:07:39 – 15:08:01 | Se actualizan los dos módulos. Las reglas 507 y 508 pasan a llamar a `_get_branch_stock_root_ids`. |\n| 15:08:36 – 15:08:39 | El pod A recarga el registro. El usuario 31 recibe tres veces el error. |\n| 15:08:53 – 15:08:58 | Arranca el pod B y se apaga el A. |\n\nEl pod A leyó de la base las reglas nuevas, pero su código no tenía el método. El cron de cotizaciones falló a las 15:08:40 con el mismo patrón, en otro modelo. Que el pod A tenía el código viejo lo deduzco de esos dos errores y de que B es el de la imagen nueva.\n\n**Lo que no cierra:** el cliente informa las 15:09:12, y el pod A empezó a apagarse a las 15:08:58. La ausencia de errores que me pasaste es solo del pod B. Para cerrarlo, buscaría el usuario 31 entre las 15:08:58 y las 15:10 en el pod A y en cualquier otro. Puede que esa hora sea la del cartel en el navegador y no la del servidor, pero no lo verifiqué.\n\n**Qué haría**\n- **Código y datos:** no tocaría nada. El método existe hoy en `stock_account_multicompany_ux`.\n- **Ticket:** cargaría ese módulo y lo cerraría con la respuesta de abajo.\n- **Despliegue:** avisaría a quien lo mantiene, porque la base se actualizó con el pod viejo todavía atendiendo. Puede repetirse en otras actualizaciones.\n\n**Respuesta sugerida al cliente**\n\n> Hola. El error se produjo mientras se actualizaba el sistema, el 4/11 cerca de las 12:08 (hora argentina). Fue momentáneo. Te pedimos que revises si el stock que estabas cargando quedó registrado y, si falta, que lo cargues de nuevo. Si el error vuelve a aparecer, avisanos con la hora.\n\nTrabajé solo con el material que pegaste: en esta sesión no tengo `tuqui-adhoc`, así que no consulté Odoo ni los logs, y no modifiqué el ticket. Para darlo de alta, pedime la guía de adhoc-way.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11222,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2687,
+  "output_tokens_details": {
+   "thinking_tokens": 1719
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11222,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2687,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11222,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11222
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

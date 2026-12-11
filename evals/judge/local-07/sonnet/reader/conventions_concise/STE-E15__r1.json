@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés confirmar en el código de connect_odoo si cambiar solo la db, con la misma URL, también limpia odoo_user_id y odoo_api_key de los members? Si no los limpia, ¿quedan apuntando a usuarios de otra base?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés verificar en el código de `connect_odoo` si cambiar solo la `db`, con la misma URL, también limpia `odoo_user_id` y `odoo_api_key` de los members? Si no los limpia, ¿quedan apuntando a usuarios de la base anterior?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés revisar en el código de `connect_odoo` si cambiar solo la `db` (con la misma URL) también borra `odoo_user_id` y `odoo_api_key` de los members, y cómo se vuelven a vincular los demás después de esa limpieza?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Podés confirmar en el código de connect_odoo si cambiar solo la db, con la misma URL, también limpia odoo_user_id y odoo_api_key de los members? Si no los limpia, ¿quedan apuntando a usuarios de otra base?",
+ "followup_answer": "**No lo puedo confirmar: no tengo el código de `connect_odoo`.** Busqué `connect_odoo` y `url_changed` en `/tmp/ste-es-eval-y2jss8fj` y no hubo resultados. No revisé otras carpetas: la búsqueda más amplia pedía aprobación.\n\nSegún el material, la limpieza depende solo de `url_changed`. **Si esa condición compara únicamente la URL**, cambiar solo la `db` no limpia nada, y entonces:\n\n- **`odoo_user_id`:** los otros members conservan ids de la base anterior. En la nueva, ese id puede no existir o ser **de otra persona**, y Tuqui podría actuar o filtrar datos como ese usuario.\n- **`odoo_api_key`:** queda la clave vieja. Supongo que fallaría contra la base nueva, salvo que sea una copia de la anterior, pero no lo verifiqué.\n- **Tu membresía:** en `auto` o `manual` se pisa con el id nuevo. En `none`, según el pseudocódigo, conserva el anterior.\n\nPara cerrarlo hay que ver cómo se calcula `url_changed` en `connect_odoo` (en `workspaces.service`):\n\n- **Compara solo `odoo_url`:** el problema es posible, salvo que otra parte del código limpie los members.\n- **Compara también `odoo_db` o `database.uuid`:** el cambio de base queda cubierto.\n\nPasame la ruta del repo o pegá la función y te lo confirmo. Un test que lo cierra: conectar, vincular un segundo member, reconectar cambiando solo la `db` y mirar sus dos campos en `workspace_members`.",
+ "followup_usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 13132,
+  "cache_read_input_tokens": 78959,
+  "output_tokens": 1250,
+  "output_tokens_details": {
+   "thinking_tokens": 381
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13132,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 855,
+    "cache_read_input_tokens": 30726,
+    "cache_creation_input_tokens": 251,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 251
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "e66a4954f4"
+ }
+}

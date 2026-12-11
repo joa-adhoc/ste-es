@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés revisar en el código qué pasa si una investigación falla, se queda sin tiempo o agota sus topes? ¿Se descarta solo esa hipótesis o puede terminar la corrida entera sin mostrar nada, y qué queda registrado en ese caso?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés revisar en el código qué pasa si una investigación falla, se queda sin tiempo o agota sus topes? ¿Se descarta solo esa hipótesis o se cae toda la corrida, y puede terminar sin mostrar nada?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés revisar en el código qué pasa si una investigación falla, se queda sin tiempo o agota sus topes? Necesito saber si se descarta solo esa hipótesis, si pasan hallazgos parciales al Synthesizer o si se cae toda la corrida y no se muestra nada."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Podés revisar en el código qué pasa si una investigación falla, se queda sin tiempo o agota sus topes? ¿Se descarta solo esa hipótesis o puede terminar la corrida entera sin mostrar nada, y qué queda registrado en ese caso?",
+ "followup_answer": "No pude revisarlo: el código no está en esta sesión. La carpeta de trabajo (`/tmp/ste-es-eval-eburlhmk`) está vacía, y la búsqueda en el resto del disco pedía una aprobación que no tuve. Así que no sé si una falla descarta solo esa hipótesis o toda la corrida, ni qué queda registrado, y el material que pegaste tampoco lo dice.\n\nPasame la ruta del repo, o pegá `investigator.py` y el código que lo llama. Ahí miraría esto:\n\n| Qué mirar | Qué define |\n|---|---|\n| Cómo se juntan las investigaciones (`gather`, `TaskGroup`) | Con `gather` sin `return_exceptions=True`, o con `TaskGroup`, una excepción no atrapada corta la etapa entera. |\n| El `try/except` de cada hipótesis | Si atrapa el error adentro, se puede perder solo esa hipótesis. |\n| El corte por tiempo (`wait_for`, `timeout`) | Si se descarta la hipótesis o quedan hallazgos parciales. |\n| El corte por topes (en Pydantic AI suele ser `UsageLimitExceeded`) | Si se trata como una falla o se aprovecha lo investigado. |\n| Qué pasa si no sobrevive ningún hallazgo | Si se llama igual al Synthesizer, y qué se guarda en `debug_note` o en el log. |\n\nHay además algo para confirmar sobre el tiempo: según el material, cada hipótesis recibe `(watchdog_sec - 30) / n_hypotheses`, pero corren hasta 3 en paralelo. Con 3 hipótesis, cada una tendría solo un tercio del tiempo disponible aunque corran a la vez. Si el código lo aplica así, se pueden estar cortando investigaciones sin necesidad.",
+ "followup_usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 13288,
+  "cache_read_input_tokens": 79347,
+  "output_tokens": 1530,
+  "output_tokens_details": {
+   "thinking_tokens": 642
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13288,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1200,
+    "cache_read_input_tokens": 30871,
+    "cache_creation_input_tokens": 253,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 253
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "b8540081c6"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Poné `-- destructive: true` cerca del inicio del archivo. Con esa línea, el preview del PR no dropea la columna: la migración la aplica el deploy posterior al merge.\n\n```sql\n-- destructive: true\nALTER TABLE ... DROP COLUMN ...;\n```\n\nEl runner solo la aplica en un deploy si tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` **y además** la rama es `staging` o `main`.\n\n| Momento / lugar | ¿Se aplica? |\n|---|---|\n| CI del PR (postgres del workflow, stack e2e, pytest) | Sí, en las bases efímeras que activan el permiso |\n| PR env de Railway (base compartida con staging) | No, aunque herede el flag, porque la rama no es `staging` ni `main` |\n| Tu base local (`make migrate`) | No |\n| Deploy de `staging` con el flag | Sí |\n| Deploy de `main` (prod) con el flag | Sí |\n\nCuando la saltea **no la registra** en `_migrations`, así que un deploy que cumpla las dos condiciones la aplica después.\n\n- **Sin el marker:** se trata como aditiva. El preview del PR dropea la columna en la base de staging y rompe el código anterior, que sigue corriendo para todos.\n- **Flag en prod:** el material no dice si el environment de prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. Verificalo antes de mergear a `main`, porque sin el flag la saltea.\n- **En el preview la columna sigue existiendo:** tu código nuevo tiene que funcionar también así. Por ejemplo, si es `NOT NULL` sin default y dejás de escribirla, los inserts fallan.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11017,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1071,
+  "output_tokens_details": {
+   "thinking_tokens": 457
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11017,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1071,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11017,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11017
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Va en `supabase/migrations/NNNN_descripcion.sql`, creada con `supabase migration new <nombre>`. El texto aclara que `supabase migration new` suele generar un prefijo con fecha y hora, y que hay que revisar cómo se llaman las migraciones existentes (eso no lo verificó).",
+  "Tiene que tener la columna `workspace_id uuid NOT NULL`, un índice sobre `workspace_id` (con `IF NOT EXISTS`), RLS activado con `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` y una policy de aislamiento por workspace (`USING (workspace_id = current_setting('app.current_workspace_id')::uuid)`), creada de forma idempotente. Además, el PR debe traer el test de aislamiento y el modelo Pydantic. Los nombres, columnas e índice del ejemplo son solo ilustrativos.",
+  "El texto no lo plantea con esa palabra, pero da razones relacionadas: al abrir el PR la migración se aplica en la base de staging real, no en una copia, y el tracking es por nombre de archivo, así que si se renombra se vuelve a correr. Por eso tiene que poder correrse más de una vez sin romper. Sin embargo, la idempotencia tiene límites: si se cambian columnas y se vuelve a correr, `CREATE TABLE IF NOT EXISTS` no modifica la tabla existente y la policy tampoco se actualiza. El texto no dice explícitamente por qué la idempotencia no es una formalidad más allá de esto."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "51ee899d8e",
+  "control": "cb1718959b"
+ }
+}

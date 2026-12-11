@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**Tenés que tocar el backend aunque el idioma lo resuelva el cliente**, porque la API tiene que guardar y devolver las traducciones. La resolución en el backend solo hace falta si la descripción también entra a un prompt, a un mail o sale por MCP.\n\nAntes de empezar: la guía cita `0201_platform_connectors_description_i18n.sql`, así que **la columna probablemente ya exista**. En esta carpeta no hay código, así que no pude verificar nada del repo. Todo lo que sigue sale de la guía.\n\n1. **Revisá qué hay y quién consume la descripción:**\n   ```bash\n   ls supabase/migrations/0201_platform_connectors_description_i18n.sql\n   grep -rnE \"platform_connectors|description_i18n\" --exclude-dir=node_modules .\n   ```\n\n2. **Migración**, solo si la columna no existe. La columna `description` queda como está:\n   ```sql\n   ALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n   ```\n\n3. **API**, usando los helpers de `tuqui_core/i18n.py`:\n   - Al escribir, pasá el mapa por `normalize_i18n_keys`.\n   - Al leer, pasalo por `decode_i18n`.\n   - Devolvé `description_i18n` entero junto con `description`, sin filtrar por idioma.\n   - Sumá el campo a los modelos de entrada y salida, y a los `SELECT`, `INSERT` y `UPDATE`.\n\n4. **Front, donde se muestra:**\n   ```ts\n   localizedField(row.description_i18n, row.description, i18n.language)\n   ```\n\n5. **Front, en el editor del admin:** poné dos inputs, ES y EN (referencia: `AdminAgentEditorPage.tsx:95-115`). Al guardar:\n   - `description_i18n` lleva solo las claves con texto.\n   - `description` se completa con `es || en`.\n\n   Te sugiero además un cuidado al editar un conector sin mapa: precargá ES con `description`. Si no, al guardar podés pisar la descripción actual con un valor vacío.\n\n6. **Backend con idioma, solo si hay prompt, mail o MCP:**\n   - Obtené `lang` con `resolve_response_language(workspace_id, user_id)`, no con `Accept-Language`.\n   - Resolvé en este orden: `lang`, después `en`, después `description`.\n   - Si la SPA muestra un texto que ya resolvió el servidor, incluí el idioma en el `queryKey`.\n\nPara probarlo, cargá un conector con ES y EN, otro solo con EN y otro viejo sin mapa. Mirá los tres con la interfaz en cada idioma.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11899,
+  "cache_read_input_tokens": 47092,
+  "output_tokens": 1980,
+  "output_tokens_details": {
+   "thinking_tokens": 883
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11899,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1516,
+    "cache_read_input_tokens": 29256,
+    "cache_creation_input_tokens": 479,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 479
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

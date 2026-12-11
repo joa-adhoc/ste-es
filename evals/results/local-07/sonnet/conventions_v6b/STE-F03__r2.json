@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**Odoo intenta borrar una recepción nueva y vacía que él mismo crea al confirmar, y `stock_ux` se lo impide.** No intenta borrar la recepción WH/IN/00098 (412).\n\n**Qué pasa**\n\n1. La orden se confirmó y recibió el 11/11, y una hora después se canceló y se volvió a borrador.\n2. Al confirmar de nuevo, Odoo crea otra recepción. Como las 2 unidades ya figuran recibidas, queda sin movimientos y la intenta borrar.\n3. «Recepciones» tiene activado el bloqueo de eliminación, así que salta el error y se deshace todo.\n4. Por eso 415 y 416 no existen: cada intento gasta un número que no se reutiliza.\n\nQue quede vacía por las unidades ya recibidas es una inferencia: encaja con los datos, pero no leí el código que genera los movimientos.\n\n**Cómo regularizar (probarlo antes en una copia de la base)**\n\nPrimero hay que confirmar con el cliente que las 2 unidades entraron y que la compra y la factura siguen en pie. Si es así:\n\n1. En Inventario → Configuración → Tipos de operaciones → «Recepciones», desactivar «Bloquear eliminación de traslados».\n2. Confirmar P00231.\n3. Volver a activar el bloqueo enseguida, porque mientras tanto afecta a todas las recepciones de ese tipo.\n4. Verificar:\n   - la orden queda como Orden de compra;\n   - la única recepción es WH/IN/00098, en Hecho;\n   - la línea sigue en 2 recibidas y 2 facturadas;\n   - el stock y la factura no cambiaron.\n\nSi en la copia aparece una recepción pendiente por 2 unidades, no seguir: la hipótesis está mal y validarla duplicaría el stock. La fecha de confirmación de la orden probablemente pase a ser la del día en que se haga.\n\n**Respuesta sugerida al cliente**\n\n> El error no afecta la recepción WH/IN/00098 ni la factura. Aparece porque, al volver a confirmar la orden, el sistema intenta descartar una recepción vacía y una protección se lo impide. Antes de regularizarla necesitamos que nos confirmen: ¿las 2 unidades ingresaron y la compra sigue en pie? ¿Para qué se canceló la orden el 11/11?\n\nSi la compra no sigue en pie, no hay que confirmar la orden: corresponde evaluar devolución y nota de crédito.\n\n**Para producto:** `_check_block_picking_deletion` de `stock_ux` debería dejar borrar un traslado en borrador y sin movimientos cuando lo descarta el propio Odoo. Si no, esto se puede repetir al reconfirmar órdenes ya recibidas. Tampoco revisé por qué permitió cancelar una orden con la recepción hecha.\n\nTrabajé solo con el material que pegaste, sin entrar a la base. Además, en esta sesión no está disponible `tuqui-adhoc`, así que no cargué el contexto de la empresa; el alta se hace con `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11198,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3967,
+  "output_tokens_details": {
+   "thinking_tokens": 2879
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11198,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3967,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11198,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11198
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

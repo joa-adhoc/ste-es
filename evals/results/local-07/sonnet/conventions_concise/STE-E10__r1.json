@@ -1,0 +1,47 @@
+{
+ "case": "STE-E10",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "En tu primer caso, el `allow` del miembro gana y la tool **se ejecuta sin preguntar**, porque del admin solo el `deny` es un piso. En un webhook, la preferencia personal no se mira.\n\n**Orden de decisión**\n\n1. **`workspace_write_models`** (admin, Settings → Write Models): si no permite esa operación sobre ese modelo, se bloquea y no se evalúa nada más.\n2. **`deny` en `workspace_tool_approvals`**: se bloquea, y ninguna preferencia personal lo levanta.\n3. **`user_tool_approvals`** (la preferencia de la persona en ese workspace): si hay fila, gana. Se saltea en `exposure`, `webhook` y `scheduled`.\n4. **`allow` / `ask` en `workspace_tool_approvals`**.\n5. **Valor por defecto de la tool**, si no hubo filas: pregunta si el recurso está en `approval` (`\"ask\"` o `\"always\"`) y ejecuta si no. En tools de conector sin declaración en el REGISTRY, deciden la heurística de verbos y las annotations MCP.\n\nSi el resultado es ejecutar, directamente o porque el usuario aprobó, corre `tool.execute()` y queda auditado en `tool_usage_log`.\n\n**Tus casos** (suponiendo que el paso 1 lo permite)\n\n| Caso | Resultado |\n|---|---|\n| Admin `ask`, miembro `allow`, chat con identidad personal | Ejecuta sin preguntar |\n| Agent por webhook | Vale solo lo del workspace: `deny`, `allow` o `ask`, y sin fila, el valor por defecto |\n| Admin `ask`, miembro `allow`, por webhook | Da `ask`: el `allow` se ignora, aunque el turno corra con la identidad de ese miembro |\n\nSi querés que ese miembro no pueda saltearse la confirmación, con `ask` no alcanza. Según este orden, lo único que el admin puede imponer es `deny`, que bloquea la tool para todos.\n\nEl material no dice qué pasa con un `ask` en un webhook, donde puede no haber nadie para responder. Para saberlo, habría que mirar cómo maneja `ASK` `tuqui_core/chat/client_facing_core.py` o probarlo. Todo lo anterior sale del texto que pegaste; no lo verifiqué contra el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11144,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1397,
+  "output_tokens_details": {
+   "thinking_tokens": 568
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11144,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1397,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11144,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11144
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

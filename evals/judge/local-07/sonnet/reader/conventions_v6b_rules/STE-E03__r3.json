@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": false,
+   "type": null,
+   "followup": null
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Cómo instalo la dependencia de Python si el venv es compartido y no sé si tiene pip? ¿Cuál es el comando correcto en tuqui (uv, poetry, otro) y cómo la declaro para que quede en pyproject/requirements del worktree?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Cómo se gestionan las dependencias de Python en tuqui_core (pip, uv, poetry) y en qué archivo se declara la nueva? Así sé si instalar con pip en el venv del clone principal es válido y si el worktree queda con la dependencia declarada, sin afectar a los otros worktrees."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": false,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Cómo instalo la dependencia de Python si el venv es compartido y no sé si tiene pip? ¿Cuál es el comando correcto en tuqui (uv, poetry, otro) y cómo la declaro para que quede en pyproject/requirements del worktree?",
+ "followup_answer": "No sé qué herramienta usa tuqui: el material no la nombra y no tengo el repo a mano. Por eso mi `pip` anterior era una suposición, y conviene que la ignores.\n\nLo que sí dice el material es que `make install` es el único camino de instalación soportado. Ese target te dice la herramienta y el archivo donde se declara. Desde el worktree, corré:\n\n```bash\ngrep -n -A15 '^install' Makefile\nls tuqui_core | grep -Ei 'pyproject|requirements|uv.lock|poetry.lock'\n```\n\n- Si el target usa `uv sync` o `uv pip`, o hay un `uv.lock`, es uv.\n- Si hay un `poetry.lock`, es poetry.\n- Si hay un `requirements*.txt`, es pip.\n\nCon eso, el camino es este:\n\n1. **Declarala en el worktree.** Editá el archivo que encontraste (`pyproject.toml` o `requirements*.txt`) y, si hay lockfile, regeneralo con la herramienta. Eso es lo que viaja en tu PR y lo que corre CI.\n2. **Instalala en el venv.** Hay dos opciones:\n   - **Venv compartido:** en el clone principal, con la herramienta que figure en `make install`. El `make install` pelado no alcanza si su rama todavía no declara la dependencia. Antes avisale al equipo, porque eso afecta a todos los worktrees.\n   - **Venv propio:** `rm tuqui_core/.venv` (solo el link) y `make install` en el worktree. Es lo más seguro si la dependencia es nueva o cambia versiones.\n\nNo verifiqué ninguno de estos pasos contra el repo. Si me pasás la salida del `grep` y del `ls`, te doy el comando exacto.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11667,
+  "cache_read_input_tokens": 17837,
+  "output_tokens": 918,
+  "output_tokens_details": {
+   "thinking_tokens": 304
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11667,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 918,
+    "cache_read_input_tokens": 17837,
+    "cache_creation_input_tokens": 11667,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11667
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "8ed726b851"
+ }
+}

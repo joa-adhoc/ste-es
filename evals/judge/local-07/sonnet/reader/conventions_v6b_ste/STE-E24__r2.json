@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Mi PR mergeado hoy tiene el DROP de `members.lang` junto con el código. ¿Tengo que sacarlo sí o sí antes del jueves a las 9, o el tren lo posterga solo? Si hay que sacarlo, ¿cómo lo hago en staging (revert del PR entero o un PR nuevo que quite solo esa migración)? ¿Y a qué te referís con \"el extracto\"?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Mi PR trae la columna nueva y el DROP juntos: ¿el tren del jueves ejecuta el DROP en ese mismo deploy o lo posterga solo? Si lo ejecuta, ¿cómo lo saco de staging: con un PR que quite la migración del DROP o revirtiendo todo el PR y volviendo a mergear sin él?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "Mi PR ya está mergeado y trae el ADD y el DROP juntos. ¿Cómo saco el DROP de staging, paso a paso? ¿Reverteo todo el PR y lo vuelvo a mergear sin el DROP, o alcanza con un PR nuevo que borre esa migración? ¿Qué pasa si la migración ya corrió en staging y la columna `members.lang` ya no existe ahí?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "Mi PR mergeado hoy tiene el DROP de `members.lang` junto con el código. ¿Tengo que sacarlo sí o sí antes del jueves a las 9, o el tren lo posterga solo? Si hay que sacarlo, ¿cómo lo hago en staging (revert del PR entero o un PR nuevo que quite solo esa migración)? ¿Y a qué te referís con \"el extracto\"?",
+ "followup_answer": "**Sí, sacá el `DROP` antes del próximo tren: no cuentes con que lo postergue solo.** La doc dice que va en el tren siguiente, pero no que `release-train.yml` lo separe. No vi el workflow; si tiene un filtro para migraciones destructivas, se vería ahí.\n\n**Hacé un PR nuevo a staging que quite solo el `DROP`**, sin revertir todo, así `members.locale` y su código salen en este tren.\n\n- Si el `ADD` y el `DROP` están en la misma migración, dejá solo el `ADD`.\n- No lo compenses con otra migración que vuelva a crear `lang`: en prod correría el `DROP` igual y se perderían los datos.\n- Si la migración ya corrió en staging, ahí `lang` ya no existe. Según tu herramienta de migraciones, quizás tengas que recrear la columna a mano o corregir el historial.\n- Confirmá que el código nuevo funcione con `lang` todavía presente. Por ejemplo, si es `NOT NULL` sin valor por defecto, los inserts van a fallar.\n\nEl `DROP` va después en otro PR: mergealo cuando ya haya pasado el tren que lleva el código, y saldrá en el siguiente.\n\nCon \"el extracto\" me refería al fragmento de `docs/release-train.md` que pegaste.\n\n**Sobre la fecha límite:** el jueves a las 9:00 vale si hoy es miércoles. Mi sistema dice viernes 11/12; en ese caso, el próximo tren es el martes 15 a las 9:00.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11236,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1394,
+  "output_tokens_details": {
+   "thinking_tokens": 852
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11236,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1394,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11236,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11236
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "e006f29220"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El error del [ticket 140512](https://www.adhoc.inc/odoo/helpdesk.ticket/140512) fue pasajero y se produjo durante la actualización de la base. No veo un bug que siga activo.\n\n**Causa (inferida de tus datos):** la base se actualizó mientras el pod A, con la imagen anterior, seguía atendiendo.\n\n1. A las 15:08:01 las reglas 507 y 508 pasaron a llamar a `_get_branch_stock_root_ids`.\n2. El pod A recargó el registro, que toma los datos nuevos de la base pero no vuelve a importar el código Python. Por eso el uid 31 recibió tres `AttributeError` (15:08:37–38).\n3. El cron de consolidación falló igual a las 15:08:40, con otro método que tampoco existía en ese pod. Esto apunta a la ventana de actualización y no a las reglas de stock.\n4. El pod B arrancó a las 15:08:53 con la imagen nueva, y no registra errores entre las 15:09 y las 15:30.\n\n**Salvedades**\n- El cliente informa las 15:09:12, pero los errores que muestran los logs son de las 15:08:37–38. No sé de dónde sale esa diferencia.\n- No verifiqué que la imagen anterior no tuviera el método. Se confirma mirando `res_users.py` en la versión que corría el pod A.\n- No revisé logs posteriores a las 15:30, y pasó más de un mes.\n- No tuve acceso a Odoo ni a los logs: en esta sesión no está `tuqui-adhoc`, así que trabajé solo con lo que pegaste y no leí el hilo del ticket. Para darlo de alta, usá `adhoc-way-guide`.\n\n**Qué haría**\n- Cargar el módulo `stock_account_multicompany_ux`, responder y cerrar.\n- Avisar a quien maneja los despliegues que el pod viejo atiende con la base ya actualizada. Puede repetirse en cualquier actualización que sume un método usado por una regla o un cron.\n\n**Respuesta sugerida al cliente** (no la envié):\n\n> Hola. El error se produjo mientras se estaba actualizando tu base, el 4/11 cerca de las 12:08 (hora argentina). Fue momentáneo: en la media hora siguiente no vimos errores en los registros. Te pedimos que revises que la carga de stock que estabas haciendo haya quedado registrada y, si no, que la vuelvas a hacer. Si el error te aparece de nuevo, avisanos con la fecha y la hora.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 16484,
+  "cache_read_input_tokens": 46715,
+  "output_tokens": 2532,
+  "output_tokens_details": {
+   "thinking_tokens": 1554
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16484,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2440,
+    "cache_read_input_tokens": 28870,
+    "cache_creation_input_tokens": 5459,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5459
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

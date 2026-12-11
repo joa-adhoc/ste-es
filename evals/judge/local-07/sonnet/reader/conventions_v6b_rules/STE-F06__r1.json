@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me lo explicás como se ve en pantalla? Decime paso a paso qué hacer en una base de prueba 18 para ver si la sesión elegida se pierde al confirmar (qué diario origen y destino, cuándo elijo la sesión y qué error debería salir), y qué cambió para el usuario con eso de «l10n_latam_check_ux», que no sé qué es."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "¿Me pasás el caso paso a paso, desde la pantalla, para probarlo en una base de prueba 18? Qué diario de origen y de destino elijo, en qué momento elijo la sesión, qué error tendría que salir y si hay alguna forma de esquivarlo mientras tanto (por ejemplo, elegir primero el diario destino y después la sesión)."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Qué es `l10n_latam_check_ux` y qué cambió, dicho desde la pantalla? ¿Ese cambio (el de la 41004, que ya está en producción) puede hacer que al confirmar la transferencia se pierda la sesión de caja elegida y salte el error, o no tiene nada que ver?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "¿Me lo explicás como se ve en pantalla? Decime paso a paso qué hacer en una base de prueba 18 para ver si la sesión elegida se pierde al confirmar (qué diario origen y destino, cuándo elijo la sesión y qué error debería salir), y qué cambió para el usuario con eso de «l10n_latam_check_ux», que no sé qué es.",
+ "followup_answer": "No tengo el código ni una base a la vista, solo lo que pegaste. Los nombres de pantalla son aproximados y no probé los pasos.\n\n**Preparación (base de prueba 18)**\n- Un usuario con «requiere sesión de caja» marcado.\n- Dos sesiones de caja abiertas por ese usuario, para que el asistente no pueda completar una sola por su cuenta.\n- Las dos cajas tienen que manejar el diario destino.\n- Un cheque de terceros en cartera. Ese diario de cartera es el **origen**.\n- Como **destino**, el mismo diario que usó el cliente. El material no dice cuál fue.\n\n**Prueba**\n1. Andá a la lista de cheques de terceros y seleccioná el cheque.\n2. Abrí la acción de transferencia masiva de cheques.\n3. Elegí primero el **diario destino**.\n4. Después elegí la **sesión de caja**. En este orden, porque cambiar el diario la borra.\n5. Confirmá.\n\n| Qué ves | Qué significa |\n|---|---|\n| «Your user requires to use payment session on each tranfer», con la sesión elegida | La sesión se pierde al confirmar: sospecha confirmada |\n| La transferencia se hace | Con esta configuración no se pierde |\n\n**Probá además este caso:** un diario destino que ninguna caja maneje, por ejemplo el banco del depósito. La lista de sesiones debería salir vacía, y al confirmar debería salir el mismo error. Si el diario del cliente está así, esto explica el error sin que se pierda nada. No lo había planteado antes y lo miraría primero.\n\n**Qué es `l10n_latam_check_ux`**\n\nEs un módulo que agrega mejoras de uso sobre los cheques. El cambio es sobre cómo el asistente **crea los pagos** al confirmar (tarea [41004](https://www.adhoc.inc/odoo/project.task/41004)).\n\nPor el título de la tarea, el pago del lado destino pasa a tomar el método de pago de ese diario. Es una inferencia: no sé si el usuario ve algo distinto en pantalla. En la base del cliente las vistas del asistente se actualizaron la mañana de los errores, pero no está probado que tenga relación.",
+ "followup_usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 13162,
+  "cache_read_input_tokens": 48354,
+  "output_tokens": 2116,
+  "output_tokens_details": {
+   "thinking_tokens": 1132
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13162,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1705,
+    "cache_read_input_tokens": 30518,
+    "cache_creation_input_tokens": 480,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 480
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "90f7312209",
+  "persona": "actualizacion"
+ }
+}

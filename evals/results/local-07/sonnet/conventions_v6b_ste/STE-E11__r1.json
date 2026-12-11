@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Tu migración **no se aplica en el preview del PR**: queda pendiente y la aplica el deploy de `staging` o `main` después del merge. Para eso, poné esta línea cerca del inicio del archivo:\n\n```sql\n-- destructive: true\nALTER TABLE mi_tabla DROP COLUMN mi_columna;\n```\n\n| Momento o entorno | ¿Se aplica? |\n|---|---|\n| CI del PR (postgres de cada workflow y stack e2e) | Sí, son bases efímeras con el permiso activado |\n| pytest | Sí, el `conftest` pasa `allow_destructive=True` |\n| `make migrate` en local | No, esa base se comparte entre worktrees |\n| Preview del PR en Railway | No. La saltea **sin registrarla** en `_migrations` |\n| Deploy de `staging` o `main` | Sí, si además tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` |\n\nEl preview usa la base de staging, donde todavía corre el código anterior. Hereda el permiso de staging, pero el runner también mira la rama y por eso la saltea.\n\n**Sin la marca**, el runner la trata como aditiva: el preview dropea la columna en la base de staging y rompe el servicio para todos.\n\nDos cosas que deduzco y el material no dice:\n- **En el preview la columna sigue existiendo.** Tu código nuevo tiene que funcionar con ella. Por ejemplo, si es `NOT NULL` sin valor por defecto y dejás de cargarla, los `INSERT` van a fallar.\n- **Otros PR abiertos pueden romperse después de tu merge.** Sus previews comparten la base de staging, así que si su código todavía usa la columna, va a fallar.\n\nSobre prod, el material solo habla de los deploys de `staging` y `main`. No dice cuál de las dos es prod ni si ahí está puesto `MIGRATIONS_ALLOW_DESTRUCTIVE=1`; revisalo en las variables de Railway. Si falta, la migración se saltea.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11196,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1420,
+  "output_tokens_details": {
+   "thinking_tokens": 705
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11196,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1420,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11196,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11196
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

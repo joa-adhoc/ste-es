@@ -1,0 +1,47 @@
+{
+ "case": "STE-F07",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "No pude crear los archivos porque no se dio el permiso de escritura, así que van acá: copiá cada bloque en un `.csv` (UTF-8, separado por comas).\n\n**Sí, se puede indicar qué factura se salda**, con `to_pay_move_line_ids/id`. No va el número ni el ID externo de la factura, sino el del **apunte** en la cuenta a cobrar o a pagar. Se saca desde Contabilidad › Apuntes contables, filtrando factura y cuenta, y exportando con «compatible con importación». Al confirmar, concilia hasta donde alcance el pago.\n\n**No dejes esa columna vacía:** el recibo puede tomar toda la deuda abierta del cliente o proveedor y conciliar contra ella.\n\n`recibos.csv` (la segunda fila es una segunda retención del mismo recibo)\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\ncustomer,inbound,CLIENTE EJEMPLO,2026-12-11,DIARIO EJEMPLO,METODO EJEMPLO,97000.00,\"__export__.APUNTE_1,__export__.APUNTE_2\",RETENCION EJEMPLO 1,0001-00000001,100000.00,2000.00\n,,,,,,,,RETENCION EJEMPLO 2,0001-00000002,100000.00,1000.00\n```\n\n`recibos_con_cheques.csv` (un recibo con dos cheques; sin `amount`, que sale de la suma)\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,to_pay_move_line_ids/id,l10n_latam_new_check_ids/name,l10n_latam_new_check_ids/payment_date,l10n_latam_new_check_ids/bank_id,l10n_latam_new_check_ids/issuer_vat,l10n_latam_new_check_ids/amount,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\ncustomer,inbound,CLIENTE EJEMPLO,2026-12-11,DIARIO CHEQUES,METODO CHEQUES,__export__.APUNTE_3,00000001,2027-01-15,BANCO EJEMPLO,,50000.00,RETENCION EJEMPLO 1,0001-00000003,100000.00,2000.00\n,,,,,,,00000002,2027-02-15,BANCO EJEMPLO,,48000.00,,,,\n```\n\n`pagos_proveedores.csv`\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nsupplier,outbound,PROVEEDOR EJEMPLO,2026-12-11,DIARIO EJEMPLO,METODO EJEMPLO,98000.00,__export__.APUNTE_4,RETENCION EJEMPLO 1,100000.00,2000.00\n```\n\n**Antes de usarlos**\n- **Nada se probó importando.** Los nombres técnicos de las columnas de cheques y retenciones los puse de memoria sobre Odoo; confirmalos con «Probar» en la pantalla de importación.\n- **Retenciones a proveedores:** Odoo las calcula solas según la posición fiscal, y las importadas podrían pisarse o duplicarse. Probá con un solo pago; si pasa, sacá esas tres columnas. El número lo pone la secuencia al confirmar.\n- **Borrador:** los pagos quedan sin confirmar. Revisá deudas, retenciones e importe antes de confirmar, y no cambies cliente, compañía ni tipo, porque se recalcula la deuda.\n- **Cheques:** con `issuer_vat` vacío toma el CUIT del cliente. Para pagos a proveedores con cheques propios, usá este formato con `supplier` y `outbound`, y sin número de retención. La entrega de cheques de terceros no está cubierta.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 14194,
+  "cache_read_input_tokens": 46769,
+  "output_tokens": 4444,
+  "output_tokens_details": {
+   "thinking_tokens": 1661
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 14194,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1607,
+    "cache_read_input_tokens": 28924,
+    "cache_creation_input_tokens": 3115,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3115
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 4,
+ "is_error": false
+}

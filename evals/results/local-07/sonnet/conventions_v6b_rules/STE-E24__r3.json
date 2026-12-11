@@ -1,0 +1,47 @@
+{
+ "case": "STE-E24",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Todo junto llegaría recién el martes a las 9:00 (hora argentina), y solo si sacás el `DROP` de `members.lang` de staging antes del jueves a las 9:00.**\n\n| Cuándo (hora argentina) | Qué llega a prod |\n|---|---|\n| Jueves 9:00 (12 UTC) | La columna `members.locale` y el código que deja de usar `lang` |\n| Martes siguiente 9:00 | El borrado de `members.lang` |\n\n**Qué tenés que hacer:** la migración destructiva no puede ir en el mismo tren que ese código, porque durante el deploy conviven la versión vieja y la nueva.\n\n1. Antes del jueves a las 9:00, sacá el `DROP COLUMN` de staging con un PR.\n2. Después del tren del jueves, volvé a mergearlo en un PR aparte.\n\nEl extracto no dice que el tren separe el `DROP` solo, así que no cuentes con eso.\n\nSi el CI de staging está rojo el jueves, todo se corre un tren: `locale` y el código salen el martes, y el `DROP` el jueves siguiente. En ese caso, no mergees el `DROP` hasta que haya salido el código. El release manual es solo para hotfixes con aprobación de jjs.\n\n**Revisá la fecha:** mi sistema marca viernes 11/12/2026, no miércoles. Si mergeaste el miércoles 9, el tren del jueves 10 ya pasó. En ese caso, mirá cuanto antes si el `DROP` corrió en prod.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10652,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1359,
+  "output_tokens_details": {
+   "thinking_tokens": 826
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10652,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1359,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10652,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10652
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

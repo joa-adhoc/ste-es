@@ -14,6 +14,9 @@ Evidence for the published skill: does it give a direct answer the dev does not 
 | `conventions_v4` | `conventions_v3` with rule 2 for any person: what to do and where, the command for someone who codes, screen names and what to tell the customer for someone who does not |
 | `conventions_v5` | Claude Code's `Concise` rules written in our words as a `conventions.md` section, so any agent can follow them, plus rule 2 of v4 |
 | `conventions_v6` | `conventions_v5` plus one sentence: what was not verified or tested is always said |
+| `conventions_v6b` | `conventions_v6` with the priority sentence of ingadhoc/adhoc-way#578: the section wins over the harness style, not over other sections |
+| `conventions_v6b_ste` | `conventions_v6b` plus "Escribí al 80% de ASD-STE100, adaptado al castellano rioplatense" |
+| `conventions_v6b_rules` | `conventions_v6b` plus sentences of up to 20 words with one idea each, and active voice |
 
 Earlier versions and arms are in the git history.
 

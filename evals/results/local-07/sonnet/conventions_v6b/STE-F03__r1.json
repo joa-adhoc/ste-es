@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**Odoo no intenta borrar la recepción WH/IN/00098.** Intenta borrar una recepción nueva y vacía que él mismo crea al confirmar, y el bloqueo de `stock_ux` en «Recepciones» se lo impide.\n\n**Qué pasó** (el 11/11 la orden se confirmó, se recibió, se canceló y volvió a solicitud de cotización):\n\n1. Al confirmarla de nuevo, Odoo crea otra recepción.\n2. Las 2 unidades ya están recibidas, así que esa recepción queda sin movimientos y Odoo intenta borrarla.\n3. `stock_ux` frena el borrado y se deshace toda la confirmación. Por eso los traslados 415 y 416 no existen y el número cambia en cada intento.\n\nEl paso 2 lo deduzco de las cantidades y del error; no leí el código que genera los movimientos.\n\n**Cómo regularizar** (probarlo antes en una copia de la base):\n\n1. En un momento sin gente operando recepciones, ir a Inventario → Configuración → Tipos de operaciones → Recepciones y desmarcar «Bloquear eliminación de traslados».\n2. Confirmar P00231.\n3. Volver a marcar la opción, también si la confirmación falla.\n4. Verificar que la orden quedó como «Orden de compra», con 2 recibidas y 2 facturadas, WH/IN/00098 como única recepción y BILL/2026/11/0007 sin cambios.\n\nNo habría que devolver ni tocar la recepción, anular la factura, volver a cancelar la orden ni duplicarla. Una orden duplicada generaría otra recepción por 2 unidades.\n\n**Respuesta para el cliente:**\n\n> Revisamos P00231. El error no se debe a la recepción WH/IN/00098: aparece porque, al volver a confirmar una orden ya recibida, el sistema genera una recepción vacía y la protección contra borrado de traslados no le permite eliminarla. Proponemos desactivar esa protección unos minutos, confirmar la orden y volver a activarla. Primero lo vamos a probar en una copia de su base.\n\n**Para desarrollo:** el choque entre `stock_ux` y la confirmación estándar puede repetirse en cualquier orden que genere una recepción vacía con el bloqueo activo. Una opción es que `_check_block_picking_deletion` permita borrar traslados en borrador y sin movimientos. Eso también dejaría a los usuarios borrar borradores vacíos, así que hay que decidirlo.\n\n**Preguntas abiertas**\n- Por qué se canceló la orden a las 13:26. Conviene preguntarlo antes de confirmarla, por si la compra o la factura tenían algo mal.\n- Por qué Odoo permitió cancelarla con la recepción hecha. No se leyó ese código.\n\nNo tengo `tuqui-adhoc` en esta sesión, así que no cargué las reglas de la empresa ni consulté la base: todo sale del material que pasaste. Para darlo de alta, usá `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11202,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3290,
+  "output_tokens_details": {
+   "thinking_tokens": 2233
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11202,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3290,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11202,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11202
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

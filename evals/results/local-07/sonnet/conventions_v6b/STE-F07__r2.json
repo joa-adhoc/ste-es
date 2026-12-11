@@ -1,0 +1,47 @@
+{
+ "case": "STE-F07",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "No pude guardar los archivos porque no tengo permiso de escritura en la carpeta, así que te los dejo acá para copiar cada bloque a un `.csv`. **Y sí, podés indicar la factura**, con la columna `to_pay_move_line_ids/id`. No probé ninguna importación.\n\n**`recibos.csv`**\n```csv\nid,partner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nimp_recibo_001,customer,inbound,CLIENTE EJEMPLO,2026-12-11,DIARIO EJEMPLO,METODO EJEMPLO,98000.00,ID_APUNTE_FACTURA,RETENCION EJEMPLO,0001-00000001,100000.00,2000.00\n```\n\n**`pagos_proveedores.csv`**\n```csv\nid,partner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nimp_pago_001,supplier,outbound,PROVEEDOR EJEMPLO,2026-12-11,DIARIO EJEMPLO,METODO EJEMPLO,98000.00,ID_APUNTE_FACTURA,,,,\n```\n\n**`cheques.csv`** (un recibo con dos cheques de terceros y un pago con un cheque propio)\n```csv\nid,partner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,to_pay_move_line_ids/id,l10n_latam_new_check_ids/name,l10n_latam_new_check_ids/payment_date,l10n_latam_new_check_ids/bank_id,l10n_latam_new_check_ids/issuer_vat,l10n_latam_new_check_ids/amount,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nimp_cheque_001,customer,inbound,CLIENTE EJEMPLO,2026-12-11,DIARIO CHEQUES TERCEROS,METODO CHEQUE NUEVO,ID_APUNTE_FACTURA,00001234,2027-01-10,,,50000.00,RETENCION EJEMPLO,0001-00000002,100000.00,2000.00\n,,,,,,,,00001235,2027-02-10,,,48000.00,,,,\nimp_cheque_002,supplier,outbound,PROVEEDOR EJEMPLO,2026-12-11,DIARIO BANCO,METODO CHEQUE PROPIO,ID_APUNTE_FACTURA,00005678,2027-01-15,,,75000.00,,,,\n```\n\n**Cómo completarlos**\n- Reemplazá los textos en mayúscula y los datos de ejemplo. `id` es un código tuyo, distinto para cada recibo o pago.\n- Cada cheque o retención adicional va en una fila debajo, con los datos del recibo vacíos.\n- En cheques no va `amount`, porque es la suma de los cheques. Si dejás banco y CUIT vacíos, salen del cliente (en cheques propios, revisá cómo quedan).\n- En pagos a proveedores dejé las retenciones vacías porque se calculan solas según la posición fiscal. El número se asigna al confirmar. El importe es lo que se paga, sin la retención.\n- Si abrís el archivo en Excel, cargá el número de cheque como texto para no perder los ceros.\n- Los cheques de terceros que ya tenés en cartera y entregás a un proveedor no están contemplados acá.\n\n**Factura a saldar**\n1. En Contabilidad › Apuntes contables, filtrá la factura y la cuenta a cobrar (o a pagar).\n2. Exportá con la opción «compatible con importación».\n3. Copiá el identificador externo en `to_pay_move_line_ids/id`. Para varias facturas, van separados por coma y entre comillas.\n\nLos registros quedan en borrador y concilian recién al confirmar. **No dejes la columna de deuda vacía ni cambies el cliente después de importar:** puede quedar cargada toda la deuda abierta y conciliarse contra otras facturas.\n\n**Antes de la carga masiva**, importá un solo recibo y revisá que en las deudas figure únicamente esa factura y que la retención y el total estén bien. Los nombres de las columnas internas de cheques y retenciones (lo que va después de la `/`) no estaban en tu material: confirmalos con «Probar» en la pantalla de importación.",
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 16259,
+  "cache_read_input_tokens": 79292,
+  "output_tokens": 7051,
+  "output_tokens_details": {
+   "thinking_tokens": 2757
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16259,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2315,
+    "cache_read_input_tokens": 32391,
+    "cache_creation_input_tokens": 1704,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1704
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 6,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "El error del ticket 140512 fue pasajero: apareció mientras se actualizaba la base, y no veo un bug para corregir en el módulo.\n\n**Qué pasó (4/11, en UTC)**\n- **15:08:01:** la actualización reescribió las reglas 507 y 508, que pasaron a llamar a `_get_branch_stock_root_ids`.\n- **15:08:37–38:** el pod A seguía atendiendo con el código anterior, sin ese método, y le falló tres veces al uid 31. Recargar el registro relee la base, pero no el código Python.\n- **15:08:40:** el cron de cotizaciones falló en el mismo pod por la misma razón (un método que no existía en ese código).\n- **15:08:53–58:** arrancó el pod B con la imagen nueva y se apagó el A. Hasta las 15:30 no hubo más errores.\n\n**Lo que no cierra o falta confirmar**\n- El ticket marca las 15:09:12, cuando el pod A ya estaba apagado y el B no registraba errores. Supongo que es la hora del reporte y no la de la falla, pero no lo verifiqué.\n- Que el pod A tenía la imagen anterior lo deduzco del error. Se confirma mirando qué imagen usaba.\n- No sé si volvió a pasar después de las 15:30 del 4/11. Se confirma buscando ese `AttributeError` en los logs posteriores.\n\n**Qué haría**\n1. Contestarle al cliente y cerrar el ticket, con `stock_account_multicompany_ux` como módulo:\n\n   > Hola. El error del 4/11, cerca de las 12:08 (hora argentina), apareció porque en ese momento se estaba actualizando tu base. En los registros que revisamos no volvió a aparecer después de la actualización. Si la carga de stock que estabas haciendo no quedó guardada, hacela de nuevo. Si el error se repite, avisanos con la hora.\n\n2. Avisar aparte a quien maneja los despliegues: el pod viejo siguió atendiendo con la base ya actualizada, y eso puede repetirse en otras actualizaciones.\n\nTrabajé solo con lo que pegaste: en esta sesión no tengo `tuqui-adhoc`, así que no consulté la base ni los logs por mi cuenta, y no toqué el ticket. Para conectarlo, usá `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11206,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2717,
+  "output_tokens_details": {
+   "thinking_tokens": 1896
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11206,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2717,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11206,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11206
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

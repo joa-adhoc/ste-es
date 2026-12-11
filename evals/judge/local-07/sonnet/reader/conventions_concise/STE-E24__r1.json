@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Mi PR trae el agregado de `locale` y el `DROP` de `lang`: ¿el tren separa solo el `DROP` para el martes, o si lo dejo así sale todo junto el jueves y tengo que partirlo en dos PRs? Si hay que partirlo, ¿cómo lo saco de staging?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Si mi PR trae el `ADD`, el `DROP` y el código juntos, ¿el tren manda solo el `DROP` al martes o tengo que separarlo en otro PR antes del jueves a las 9? Primero decís que se borra el martes y después que quizás no se separa solo, así que no sé si tengo que hacer algo."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Mi PR tiene el DROP de `lang` en el mismo merge que agrega `locale`: ¿el tren lo separa solo y lo corre el martes, o sale todo el jueves y tengo que sacarlo y partirlo en dos PRs? Si hay que partirlo, ¿cómo lo saco de staging antes del jueves a las 9?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "Mi PR trae el agregado de `locale` y el `DROP` de `lang`: ¿el tren separa solo el `DROP` para el martes, o si lo dejo así sale todo junto el jueves y tengo que partirlo en dos PRs? Si hay que partirlo, ¿cómo lo saco de staging?",
+ "followup_answer": "**Partilo: no cuentes con que el tren separe el `DROP`.** El documento da la regla, pero no describe ningún mecanismo que la aplique, y no pude revisar el workflow porque acá no está el repo. Como el tren avanza `main` desde `staging`, infiero que sale todo junto el jueves.\n\nSi todavía no pasó el tren del jueves 9:00, no hace falta revertir todo el PR:\n\n1. **Ahora:** desde `origin/staging`, abrí un PR que saque solo el `DROP COLUMN lang`. Quedan `locale` y el código nuevo, que ya no tiene que usar `lang`. Mergealo antes del jueves 9:00.\n2. **Después del tren:** cuando confirmes que el código nuevo está en `main` y desplegado, abrí un segundo PR con el `DROP` en una migración nueva. Sale en el tren siguiente (el martes, si no se saltea ninguno).\n\nAntes del paso 1, fijate si staging ya corrió la migración:\n\n- **Si `lang` ya se borró ahí**, sacar el archivo no la recupera. El `DROP` nuevo debería usar `IF EXISTS`.\n- **Si el `DROP` y el `ADD locale` están en el mismo archivo**, tu herramienta de migraciones puede no volver a correr el archivo editado. Revisá cómo registra las ya aplicadas.\n\n**La fecha cambia todo:** mi sesión marca viernes 11/12. Si mergeaste el miércoles 9, el tren del jueves ya pasó y es probable que el `DROP` haya salido junto con el código. En ese caso no hagas estos pasos: verificá en prod si `lang` sigue existiendo y si hay errores, y avisale a jjs si hace falta un hotfix.",
+ "followup_usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 12041,
+  "cache_read_input_tokens": 46711,
+  "output_tokens": 1637,
+  "output_tokens_details": {
+   "thinking_tokens": 858
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12041,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 671,
+    "cache_read_input_tokens": 28866,
+    "cache_creation_input_tokens": 1020,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1020
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "be375898f5"
+ }
+}

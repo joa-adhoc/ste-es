@@ -1,0 +1,47 @@
+{
+ "case": "STE-E19",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El test falló porque el aislamiento entre workspaces de `scheduled_runs` no se está aplicando: el workspace B ve filas del A. La migración `0398` (un borrador) ya había creado la policy `scheduled_runs_ws` con `USING (true)`, que deja ver todo. Después `0412` encontró una policy con ese nombre y salteó la creación de la correcta, como muestra el `WARNING`.\n\n**Qué hacer:** agregá una migración nueva, con el siguiente número libre, que reemplace la policy. No edites `0398` ni `0412`, porque si ya se aplicaron no vuelven a correr.\n\n```sql\nDROP POLICY IF EXISTS scheduled_runs_ws ON scheduled_runs;\nCREATE POLICY scheduled_runs_ws ON scheduled_runs\n  USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n```\n\nDespués corré de nuevo `pytest tuqui_core/tests/test_rls.py -q`. El arreglo todavía no está probado.\n\n**Revisá esto cuanto antes:** si `0398` se aplicó en producción, o en cualquier entorno con datos reales, es probable que hoy un workspace pueda ver, y también modificar, las filas de otro. Para confirmarlo, corré esto en esa base:\n\n```sql\nSELECT policyname, permissive, cmd, qual, with_check FROM pg_policies WHERE tablename = 'scheduled_runs';\nSELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'scheduled_runs'::regclass;\n```\n\n- Si `qual` da `true`, la fuga está activa y el arreglo es urgente.\n- Si aparece otra policy permisiva, también hay que revisarla, porque se suman con `OR`.\n- Si `relrowsecurity` da `false`, la migración nueva necesita además `ALTER TABLE scheduled_runs ENABLE ROW LEVEL SECURITY;`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10845,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1290,
+  "output_tokens_details": {
+   "thinking_tokens": 596
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10845,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1290,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10845,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10845
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

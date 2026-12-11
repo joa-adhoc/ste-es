@@ -1,0 +1,47 @@
+{
+ "case": "STE-E08",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**Con lo que describís, skill.** Un `odoo_create` con defaults se compone con la tool genérica, así que no cumple (a). Tampoco cumple (d), porque es un wrapper 1→1 y eso queda excluido aunque ahorre tokens. Los defaults van escritos en la skill.\n\nSería tool nativa solo si se da alguno de estos casos:\n\n| Eje | Califica si… | Chat | MCP saliente |\n|---|---|---|---|\n| (a) No componible | hace algo que ninguna tool existente logra | sí | sí |\n| (b1) Approval o policy propia | necesitás que pida aprobación con identidad propia | sí | no |\n| (b2) Whitelist más fina | permite menos que el `create` genérico (un gate propio que de verdad restringe) | sí | sí |\n| (c) Procedimiento crítico | saltearse un paso tiene un costo real de compliance | sí | no |\n| (d) Eficiencia | reemplaza 3 o más llamadas, un loop no acotado o pasos que el LLM saltearía | sí | sí |\n\n**Con el MCP saliente sí cambia:** ahí solo valen (a), (b2) y (d). El router MCP ignora `requires_approval` y no hay un turno donde forzar pasos. Si tu único argumento es (b1) o (c), la tool se justifica para el chat, pero no para el MCP. En ese caso la dejaría fuera con `MCP_EXCLUDED_TOOLS`. Y no cuentes con que la aprobación proteja nada del lado MCP.\n\nEl precedente más parecido es `odoo_schedule_activity`, que pasó a system skill. Era componible, su único diferencial era (b1) y ya estaba excluida del MCP.\n\n**Lo que revisaría antes de decidir:**\n- **Si algún \"default\" es en realidad lógica.** Si para calcularlo hay que consultar antes varias cosas, podés llegar a (d).\n- **Si querés habilitar este modelo sin dar `create` genérico.** Ahí puede entrar (b2). A mi entender, no suma si el mismo agente igual puede usar `odoo_create` sobre ese modelo.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11408,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1196,
+  "output_tokens_details": {
+   "thinking_tokens": 450
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11408,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1196,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11408,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11408
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

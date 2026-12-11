@@ -1,0 +1,47 @@
+{
+ "case": "STE-E05",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 1,
+ "result": "No, ya no se pide. Ahora, mientras iterás y antes de pushear, corrés local `make test ARGS=<lo que tocaste>` y `make lint`, y la suite completa queda para CI.\n\n**Por qué cambió:** la regla anterior se apoyaba en que CI no devolvía el resultado antes que una corrida local. Eso dejó de ser cierto: el job `test` bajó de ~11 a ~4 minutos (bcrypt configurable en tests, PR #829, y runners arm64). Además, CI corre en paralelo con tu trabajo, y la suite local te bloquea la máquina.\n\n**Según el texto, sí conviene correrla entera en dos casos:**\n- **Cambios transversales** (`config`, `db.pool`, `chat.agent`, `workspaces.service`, `billing.service`): arrastran ~76% de los archivos de test, así que correr solo lo que tocaste deja de tener sentido.\n- **Agentes de IA:** una sola vez antes de entregar, no en cada iteración.\n\nY si algo falla en CI y no sabés por qué, reproducilo local antes de volver a pushear.\n\n**Ojo con esas dos excepciones:** las convenciones generales de Adhoc dicen que las suites largas no se corren ni en la máquina del dev ni en el workspace de Tuqui Work, sin excepciones para estos casos. Si el texto es de un repo que quiere apartarse, tiene que estar declarado en `AGENTS.md §Overrides` o en un ADR; no verifiqué si lo está. Sin esa declaración, yo pushearía y miraría el resultado con `gh pr checks`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10986,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 911,
+  "output_tokens_details": {
+   "thinking_tokens": 348
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10986,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 911,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10986,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10986
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**El ticket 140512 es un error transitorio del despliegue, no un bug que siga activo.** Durante el cambio de imagen, el pod A (código viejo) siguió atendiendo con la base ya actualizada. Las reglas 507 y 508 nuevas llamaban a `_get_branch_stock_root_ids`, que ese proceso no tenía cargado.\n\n| UTC, 2026-11-04 | Qué pasó |\n|---|---|\n| 15:06:29 | Arranca el pod A, antes de la actualización de los módulos |\n| 15:08:01 | Se actualiza `stock_account_multicompany_ux` y se reescriben las reglas 507 y 508 |\n| 15:08:36–39 | El pod A recarga el registro: toma las reglas nuevas, pero no reimporta el Python |\n| 15:08:37–38 | Tres `AttributeError` del uid 31 |\n| 15:08:53–58 | Arranca el pod B con la imagen nueva y se apaga el A |\n| 15:09–15:30 | Sin errores en el pod B |\n\nEl cron de consolidación que falla a las 15:08:40 muestra el mismo patrón (la base pide un método que el proceso no tiene). Que hoy el método esté definido e importado es coherente con esto.\n\n**Un dato que no cierra:** el ticket marca el error a las 15:09:12, cuando el pod A ya había empezado a apagarse y el B no registra errores. Puede ser la hora en que se reportó y no la del fallo, pero no está verificado. Se confirma mirando los logs del pod A entre 15:08:58 y 15:09:30.\n\n**Qué haría**\n- **Ticket:** cargar el módulo `stock_account_multicompany_ux` y responder al cliente. No hace falta cambiar código por este caso.\n- **Causa de fondo:** reportar a quien maneja los despliegues que la base se actualiza mientras el pod viejo sigue recibiendo tráfico. Puede repetirse en cualquier actualización que sume métodos usados por reglas o crons.\n- **Cron:** revisar que \"Consolidation: bring currency rates in\" haya corrido bien después de las 15:09. Que no haya errores no prueba que se haya vuelto a ejecutar.\n\n**Borrador de respuesta al cliente**\n\n> Hola. El error se produjo mientras se actualizaba tu base, el 4/11 cerca de las 12:08 (hora argentina). Duró unos instantes y no vimos que se repitiera entre las 12:09 y las 12:30. Te pedimos que revises si la carga de stock que estabas haciendo quedó guardada y, si no, que la vuelvas a hacer. Si el error aparece de nuevo, avisanos con la hora.\n\nNo tengo `tuqui-adhoc` disponible en esta sesión, así que trabajé solo con el material que pegaste y no cambié nada en el ticket. Para darlo de alta, la guía es `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11027,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2850,
+  "output_tokens_details": {
+   "thinking_tokens": 1831
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11027,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2850,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11027,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11027
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

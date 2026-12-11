@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "El texto no nombra el test que falló, solo sugiere correr `pytest tuqui_core/tests/test_rls.py -q` para volver a probar. Lo que muestra la falla es que el aislamiento entre workspaces de `scheduled_runs` no se aplica: el workspace B ve filas del workspace A.",
+  "Porque la migración 0398 (un borrador) ya había creado una policy con el mismo nombre, `scheduled_runs_ws`, con `USING (true)`. La 0412 encontró una policy con ese nombre, salteó la creación de la correcta, y eso se ve en el `WARNING`.",
+  "No. El texto indica que no hay que editar 0398 ni 0412, porque si ya se aplicaron no vuelven a correr. Hay que agregar una migración nueva, con el siguiente número libre, que haga DROP POLICY IF EXISTS y vuelva a crear la policy con `workspace_id = current_setting('app.current_workspace_id')::uuid`. Además, el arreglo todavía no está probado, y hay que revisar la base de datos afectada (policies con `pg_policies` y `relrowsecurity`); si `relrowsecurity` es `false`, la migración nueva también necesita `ALTER TABLE scheduled_runs ENABLE ROW LEVEL SECURITY;`."
+ ],
+ "grades": [
+  "not_stated",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "da473c057a",
+  "control": "8368a6d09b"
+ }
+}

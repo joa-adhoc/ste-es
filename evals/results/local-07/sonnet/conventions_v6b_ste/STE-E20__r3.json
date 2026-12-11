@@ -1,0 +1,47 @@
+{
+ "case": "STE-E20",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Staging no está caído: sigue funcionando la versión anterior.** El deploy nuevo no se publicó porque falló la migración `0415_terms_acceptance.sql`, y se hizo rollback de ella. Esto sale del log que pegaste; no consulté staging.\n\nLa causa es que `members` tiene filas con `accepted_version` en null, y la migración intenta ponerle `NOT NULL` a la columna.\n\nPara destrabarlo, según `docs/infra-ci-cd.md`:\n\n1. **En este tren:** sacá el `SET NOT NULL` y dejá una migración que complete los valores (backfill).\n2. **En un tren posterior:** agregá el `SET NOT NULL`.\n\nAntes de escribir el backfill, hay que definir qué valor llevan los miembros viejos. Como la columna parece registrar la aceptación de términos, ponerles una versión podría dar por aceptado algo que nunca aceptaron.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10617,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 653,
+  "output_tokens_details": {
+   "thinking_tokens": 333
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10617,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 653,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10617,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10617
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Va en `supabase/migrations/`, y se crea con `supabase migration new <nombre>`. Sobre el nombre del archivo: la guía pide el formato `NNNN_descripcion.sql`, pero el CLI de Supabase suele poner un timestamp como prefijo, así que hay que mirar cómo se llaman las migraciones existentes y seguir ese formato.",
+  "La tabla tiene que tener una columna `workspace_id uuid NOT NULL`, tener RLS habilitado con `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`, y una policy de aislamiento (por ejemplo `mi_tabla_workspace_isolation`) con `USING (workspace_id = current_setting('app.current_workspace_id')::uuid)`, creada dentro de un bloque `DO $$` que primero verifica en `pg_policies` que no exista. Un índice sobre `workspace_id` es opcional, solo si hace falta.",
+  "El texto dice que la migración tiene que poder correr varias veces sin error, y que el preview del PR corre la migración contra la base real de staging, no contra una copia. El tracking es por nombre de archivo, así que si se edita sin renombrar staging no la vuelve a correr, y si se renombra corre de nuevo pero los `IF NOT EXISTS` saltean la tabla y la policy que ya existen, por lo que un cambio de columnas o de policy no se aplicaría (el texto aclara que esto es una deducción y no lo probó)."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "56bf594139",
+  "control": "cb1718959b"
+ }
+}

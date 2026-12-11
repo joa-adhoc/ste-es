@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**El backend lo tenés que tocar sí o sí**, para guardar el dato y devolverlo por la API. Que además tenga que **elegir el idioma** depende de quién lea la descripción:\n\n- **Solo la pantalla:** elige el cliente y la API manda los dos idiomas.\n- **También un prompt, un mail o el MCP saliente:** tiene que elegir además el backend.\n\nEn conectores no daría por hecho que es solo la pantalla. Buscá dónde se lee `description` del conector en el backend, sobre todo al armar prompts o tools.\n\n**1. Migración.** La guía cita `0201_platform_connectors_description_i18n.sql`, así que **la columna quizás ya existe** para `platform_connectors`. Revisalo antes. Si no está, o es otra tabla de conectores:\n\n```sql\nALTER TABLE <tabla> ADD COLUMN description_i18n JSONB;\n```\n\nLa columna `description` queda como está. Solo si ya hay una `description_en`, portá esos datos como en `0206_features_i18n.sql`.\n\n**2. API.** Usá los helpers de `tuqui_core/i18n.py`:\n- Al escribir, `normalize_i18n_keys`.\n- Al leer, `decode_i18n`.\n- En la respuesta van `description_i18n` completo y también `description`, sin filtrar por idioma.\n\n**3. Front, mostrar:**\n\n```ts\nlocalizedField(row.description_i18n, row.description, i18n.language)\n```\n\n**4. Front, editor** (referencia: `AdminAgentEditorPage.tsx:95-115`). Dos inputs, ES y EN, y al guardar:\n\n```ts\n{\n  description_i18n: Object.fromEntries(\n    Object.entries({ es, en }).filter(([, v]) => v.trim())\n  ),\n  description: es || en,\n}\n```\n\nTe sugiero revisar el caso de un conector viejo, con `description` pero sin `description_i18n`. Si los dos inputs abren vacíos, al guardar podés borrar el texto que había.\n\n**5. Backend, solo si la descripción sale de la pantalla.** El idioma sale de `resolve_response_language(workspace_id, user_id)`, no de `Accept-Language`. La cadena es la misma que en el front:\n\n```python\ni18n = decode_i18n(row[\"description_i18n\"]) or {}\ndescription = i18n.get(lang) or i18n.get(\"en\") or row[\"description\"]\n```\n\n**6. Caché.** Solo si lo que muestra la pantalla ya viene resuelto por el server, sumá el idioma al `queryKey`. Si la API manda los dos idiomas, no hace falta.\n\n**Para probarlo:** un conector con ES y EN, uno solo con EN y uno viejo solo con `description`, mirando cada uno en los dos idiomas.\n\nEsto sale de la guía que pegaste. No miré el código, así que las firmas de los helpers y el estado de la tabla de conectores están sin verificar.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11371,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2052,
+  "output_tokens_details": {
+   "thinking_tokens": 1041
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11371,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2052,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11371,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11371
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E15",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "`connect_odoo` valida las credenciales contra Odoo, las guarda en el workspace y, aparte y de forma opcional, vincula a quien conecta con un `res.users`. Esto sale del esquema de la spec `0093` que pegaste; no lo contrasté con el código.\n\n## Recorrido\n\nLa entrada es `POST /workspaces/{slug}/odoo`, que requiere ser owner o admin en Tuqui y llama a `connect_odoo(slug, payload, current_user_id)`.\n\n1. **Autenticación:** `_authenticate_odoo(url, db, login, api_key)` devuelve `admin_uid`.\n2. **Permiso en Odoo:** ese usuario tiene que tener `base.group_system`; si no, `ValueError`.\n3. **Versión:** `get_version(url)` falla con `ValueError` si no puede detectarla o si es menor a la mínima soportada.\n4. **Modo de vínculo:** `_resolve_link_mode` decide entre `auto`, `manual` y `none`.\n5. **Guardado:** actualiza en `workspaces` la URL, la base, el login, el uid, la API key y la versión. El workspace queda conectado y los roles no cambian. Si otro workspace ya tiene el mismo `database.uuid`, responde 409.\n6. **Limpieza:** si cambió la URL, borra los vínculos de los miembros.\n7. **Vínculo:** en `auto` o `manual`, guarda `odoo_user_id` en el miembro actual y lanza `sync_user_api_key` en segundo plano.\n8. **Respuesta:** los datos del workspace más `members_invalidated`, `warning`, `link_status` y `linked_odoo_user_id`.\n\n## A qué usuario de Odoo te vincula\n\n| Modo | Cuándo | Usuario vinculado |\n|---|---|---|\n| `auto` | Por defecto si tu email en Tuqui es igual a `odoo_login` | `admin_uid`, el de las credenciales |\n| `manual` | El frontend manda `link_current_user_to_odoo='manual'` y `link_odoo_user_id` | El id elegido, si existe en `res.users` |\n| `none` | Por defecto si los emails no coinciden | Ninguno |\n\nLas credenciales del workspace y tu identidad son cosas separadas: podés conectar con una cuenta de administrador y quedar vinculado a otro usuario, o a ninguno.\n\n## Si cambia la URL\n\n- Se borran `odoo_user_id` y `odoo_api_key` de **todos** los miembros, incluido el owner, porque esos ids pueden apuntar a otra instancia.\n- `members_invalidated` informa a cuántos afectó.\n- Solo quien está conectando se vuelve a vincular, y únicamente en `auto` o `manual`. Para el resto, el esquema no muestra ninguna revinculación automática.\n\n## Puntos a confirmar en el código\n\n- **Cambio de base con la misma URL:** la limpieza depende solo de `url_changed`. Si es literal, cambiar `odoo_db` deja vínculos apuntando a usuarios de la base anterior.\n- **`none` sin cambio de URL:** no se ve que borre un vínculo previo tuyo.\n- **Sincronización de la API key:** corre con `create_task`, así que la respuesta no espera el resultado y puede informar el vínculo aunque después falle.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11296,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1669,
+  "output_tokens_details": {
+   "thinking_tokens": 506
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11296,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1669,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11296,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11296
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

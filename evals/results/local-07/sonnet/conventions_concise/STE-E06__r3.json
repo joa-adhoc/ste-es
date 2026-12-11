@@ -1,0 +1,47 @@
+{
+ "case": "STE-E06",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La base local es compartida entre worktrees, así que lo más probable es que las migraciones de la rama de tu compañero hayan borrado o renombrado una columna que tu código todavía lee. Para confirmarlo, buscá la columna del `UndefinedColumnError` en las migraciones de su rama. El lock de `make test` no te protege de esto: evita corridas simultáneas, pero no separa esquemas.\n\n**Arreglo: una base propia para tu worktree**\n\n1. Creá tu override a partir del ejemplo:\n   ```bash\n   cp -n tuqui_core/.env.test.local.example tuqui_core/.env.test.local\n   ```\n2. En ese archivo, apuntá la URL de la base a un nombre propio de este worktree.\n3. **Antes de resetear, confirmá a qué base apunta `make migrate-reset`.** El texto solo asegura que los targets *de test* cargan `.env.test.local`. Si `migrate-reset` no lo lee, vas a vaciar la base compartida, con los datos y la corrida de tu compañero adentro. Miralo en el `Makefile` y en `scripts/reset_database.py`.\n4. Armá el esquema y corré los tests:\n   ```bash\n   make migrate-reset   # con la URL de tu base, verificada en el paso 3\n   make test\n   ```\n\nSi la base nueva todavía no existe, puede que tengas que crearla antes: el material no dice si el script lo hace. No uses `npx supabase db reset`, porque aborta con los prefijos de migración repetidos.\n\n**Para que no vuelva a pasar**\n- Hacé este override en cada worktree nuevo, antes de la primera corrida de tests.\n- Dejá el lock como está. Solo si además querés correr en paralelo, poné un `REDIS_URL` con un índice propio (ni 0 ni 15, y distinto del de otros worktrees) y recién ahí cambiá `TEST_LOCK`. Con la base aislada pero Redis compartido, las corridas se siguen pisando.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11130,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1326,
+  "output_tokens_details": {
+   "thinking_tokens": 636
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11130,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1326,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11130,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11130
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

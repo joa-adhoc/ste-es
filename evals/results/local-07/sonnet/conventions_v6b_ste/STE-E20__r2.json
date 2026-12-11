@@ -1,0 +1,47 @@
+{
+ "case": "STE-E20",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**Staging no está caído: sigue sirviendo la versión anterior.** El deploy nuevo no se promovió porque falló la migración `0415_terms_acceptance.sql`.\n\nLa causa es que la migración pone `members.accepted_version` en `NOT NULL` y hay filas con esa columna en null (SQLSTATE 23502). El log muestra el rollback de la `0415`.\n\nPara destrabarlo, según `docs/infra-ci-cd.md`, hay que separarlo en dos trenes:\n\n1. Una migración que complete los valores en las filas viejas (backfill), sin el `SET NOT NULL`.\n2. En un tren posterior, otra migración con el `SET NOT NULL`.\n\nFalta definir qué valor lleva el backfill: depende de qué significa para un miembro viejo no tener versión de términos aceptada. Ojo con completar con la versión vigente, porque dejaría registrada una aceptación que quizá nunca ocurrió.\n\nEsto sale del log y del extracto que pegaste; no consulté staging en vivo.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10615,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 358,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10615,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 358,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10615,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10615
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

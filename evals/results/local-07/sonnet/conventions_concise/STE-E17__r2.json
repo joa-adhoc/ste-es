@@ -1,0 +1,47 @@
+{
+ "case": "STE-E17",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Cuando una tool tira una excepción, el modelo no recibe el traceback sino una línea de texto con la clase del error, como resultado de la tool.\n\n**De la falla al modelo**\n\n1. La tool tira una excepción.\n2. `_wrap_tool` (`agent.py`) la captura. Si ya es un `ToolError`, la usa directamente; si no, `classify_unknown(exc)` mapea la excepción (Python o httpx) a una `ErrorClass`.\n3. Devuelve `exc.for_llm()`: `[TOOL_ERROR class=X]: message`.\n\nLas clases son `TRANSIENT`, `RATE_LIMIT`, `PERMISSION`, `CONNECTION`, `ODOO_NOT_CONNECTED`, `INVALID_INPUT`, `NOT_FOUND`, `CONTEXT_OVERFLOW` y `FATAL`. `CONNECTION` significa que Odoo está caído, y `ODOO_NOT_CONNECTED`, que no hay credenciales para ese run (`require_adapter`). Por eso tienen textos distintos.\n\n**Cómo se corta la repetición**\n\n`DoomLoopGuard` (`guards.py`) cuenta las fallas con `record(tool_name, args, ok, error_class)`:\n\n- La clave es `tool_name|hash(args)|error_class`.\n- Cuando una clave llega a 3, `record` devuelve `True`, y `_wrap_tool` responde `FATAL` e impide más llamadas idénticas.\n- Cualquier éxito limpia **todos** los contadores, no solo el de esa clave.\n- `CONNECTION` y `ODOO_NOT_CONNECTED` se cortan además entre tools distintas, cada una con su aviso.\n\nDe la clave se desprende que, fuera de esos dos casos, si el modelo cambia apenas los argumentos arranca un contador nuevo, así que el guard no frena un loop con variaciones. Tampoco frena uno que intercale algún éxito.\n\n**Preguntas abiertas** (el material no lo dice y no miré el código):\n\n- Cómo se bloquea la llamada siguiente. `record` recibe el resultado, así que la tercera presumiblemente se ejecuta y se reemplaza su respuesta. Para que la cuarta no se ejecute haría falta un chequeo previo.\n- Qué se hace con `retry_after_seconds`, y si hay algún reintento automático para `TRANSIENT` o `RATE_LIMIT`. El formato de `for_llm()` no incluye ese dato.\n\nLas dos se cierran leyendo `_wrap_tool` y `guards.py`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10830,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1291,
+  "output_tokens_details": {
+   "thinking_tokens": 381
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10830,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1291,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10830,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10830
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Una memoria se guarda en la base y en cada turno entra al prompt resumida, como encabezado. Cuando hay muchas actúan dos límites distintos: uno **borra** y el otro solo **deja afuera del turno**.\n\n**Ciclo de vida**\n\n1. **Guardado.** El modelo la crea en un alcance: usuario (personal) o workspace (compartida con el equipo). Entiendo que usa `manage_memory`, pero el material solo muestra esa tool para leer.\n2. **Inyección.** En cada turno, `_load_chat_setup` (`tuqui_core/chat/agent.py`) agrega las memorias al system prompt. Van después de `CURRENT USER` y antes del bloque del proyecto, primero las de workspace.\n3. **Encabezado.** Cada memoria entra con su título y su `summary`. Si no tiene `summary`, entran hasta 250 caracteres del cuerpo, con `[read]` si hay más.\n4. **Lectura completa.** Si necesita el resto, el modelo llama a `manage_memory(action='read', id=...)`.\n5. **Borrado.** El material solo describe el borrado automático por límite de cantidad.\n\n**Cuando hay muchas**\n\n| | Límite de cantidad | Límite de tamaño en el prompt |\n|---|---|---|\n| Tope | 50 por usuario y 50 por workspace | 12.000 caracteres de encabezados (unos 3K tokens) |\n| Qué pasa | La memoria 51 borra la más vieja, en la misma transacción | `rapidfuzz` puntúa contra tu mensaje y entran las mejores |\n| ¿Se pierde? | Sí | No, solo no entra en ese turno |\n| Quién se entera | El modelo, por la respuesta de la tool | El material no lo dice |\n\n**Cosas a tener en cuenta**\n\n- **El borrado no mira el uso.** Se va la más vieja por `created_at`, aunque se consulte todos los días. En workspace, una memoria nueva puede borrar una que cargó otra persona.\n- **El usuario puede no enterarse.** El material habla de borrado \"silencioso\" y solo menciona el aviso al modelo.\n- **La selección compara texto, no significado.** Una memoria relevante escrita con otras palabras puede quedar afuera.\n- **Los números no cierran del todo.** 50 memorias de 250 caracteres ya suman 12.500, sin contar títulos ni ids. Con los dos alcances llenos, el recorte actuaría seguido, si los 12.000 son para ambos juntos. El material no lo aclara.\n\nMe basé solo en el material que pegaste; no lo verifiqué contra el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10947,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1446,
+  "output_tokens_details": {
+   "thinking_tokens": 527
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10947,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1446,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10947,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10947
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E20",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**No está caído, según el log:** el deploy nuevo no se promovió y el anterior sigue atendiendo. Eso sí, lo que traía este deploy no está en staging. No chequeé el entorno en vivo.\n\n**Qué pasó:** la migración `0415_terms_acceptance.sql` intentó poner `members.accepted_version` como `NOT NULL`, pero hay filas con ese campo vacío (error 23502). La migración se revirtió.\n\n**Cómo se arregla** (según `docs/infra-ci-cd.md`), en dos pasos:\n\n1. En este tren, sacar el `SET NOT NULL` de la 0415 y dejar solo una migración que complete los valores vacíos (backfill).\n2. En un tren posterior, agregar el `SET NOT NULL`.\n\nAntes del backfill hay que decidir **qué valor va en esas filas**. Por el nombre, el campo parece registrar qué versión de los términos aceptó cada miembro. Si es así, completarlo con la versión actual dejaría asentado que aceptaron algo que quizás nunca aceptaron. Conviene que lo defina quien sea dueño de esa regla.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10588,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 786,
+  "output_tokens_details": {
+   "thinking_tokens": 391
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10588,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 786,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10588,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10588
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

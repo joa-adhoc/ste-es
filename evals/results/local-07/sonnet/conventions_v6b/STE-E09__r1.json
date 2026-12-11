@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 1,
+ "result": "El usuario queda conectado si al menos una habilidad contesta después del intercambio de tokens. Si no contesta ninguna, el token se borra y la conexión se da por fallida. Todo esto sale del material que pasaste; no lo contrasté con el código.\n\n### Antes de conectar\nEl admin registra el server con `auth_type=oauth_per_user` y carga `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`. Se configura por server; los tokens, en cambio, son de cada usuario.\n\n### La conexión\n\n1. **Usuario → front:** abre `/connectors` y hace clic en **Connect**.\n2. **Front → backend:** llama a `GET /api/mcp-oauth/{server_id}/start`.\n3. **Backend → front:** devuelve la `authorize_url`, que lleva:\n   - `state` cifrado con AES-GCM, que vence a los 10 minutos. Adentro van `server_id`, `user_id`, `issued_at`, `nonce` y, si corresponde, el `code_verifier` de PKCE y `scope_profile` (conectores de plataforma).\n   - `access_type=offline` y `prompt=consent`. Google necesita los dos para emitir un refresh token, también al reconectar; otros providers los ignoran.\n4. **Front → provider:** redirige el navegador y el usuario autoriza ahí.\n5. **Provider → backend:** redirige el navegador a `GET /api/mcp-oauth/callback?code=...&state=...`.\n6. **Backend → provider:** valida el `state`, cambia el `code` por tokens en `token_url` y los guarda cifrados en `user_mcp_oauth_tokens`. El front no participa del intercambio.\n7. **Backend → provider:** hace la prueba de humo, que consulta en paralelo todas las habilidades habilitadas.\n8. **Backend → front:** redirige al SPA según el resultado de la prueba.\n\n### Si algunas habilidades no contestan\n\n| Resultado | Token | Qué ve el usuario |\n|---|---|---|\n| Contestan todas | Se guarda | Queda conectado (`connected={server_id}`) |\n| Contestan algunas | Se guarda | Queda conectado, con un banner de conexión parcial (`connect_warning=<habilidades>`) |\n| No contesta ninguna | Se borra | Banner de error en la card (`connect_error=<motivo>`) |\n\nEn el caso parcial no se lo desconecta porque perdería también las habilidades que sí funcionan.\n\nLa página de destino depende del dueño del token:\n- **Usuario:** `/w/{slug}/settings/connectors`\n- **Cuenta de servicio:** `/w/{slug}/settings/members/{member_id}`\n\n### Después: renovación y `resource`\n- **Renovación:** `refresh_if_expired` corre al construir los toolsets, si al token le quedan menos de 60 segundos. Aunque el material lo llama \"proactivo\", no describe ningún proceso en segundo plano que renueve tokens.\n- **`resource` (RFC 8707):** si el discovery guardó la URI canónica del server, se manda al autorizar, al intercambiar el código y al renovar. Si no está guardada no se manda, porque un valor adivinado puede hacer que el provider rechace el pedido.\n\n### Lo que el material no dice\n- Qué pasa si el `state` venció o no valida, si el usuario rechaza el permiso o si falla el intercambio en `token_url`.\n- Qué pasa si falla una renovación.\n- Si en la conexión parcial se vuelven a probar las habilidades que fallaron, o si el aviso sigue visible al recargar la página.\n\nSi necesitás alguno de estos casos, hay que mirar el código del callback y de `refresh_if_expired`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11380,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1989,
+  "output_tokens_details": {
+   "thinking_tokens": 694
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11380,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1989,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11380,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11380
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

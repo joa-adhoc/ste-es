@@ -1,0 +1,47 @@
+{
+ "case": "STE-E15",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "`connect_odoo` valida las credenciales contra Odoo, las guarda en el workspace y después, opcionalmente, vincula al que conecta con un `res.users`. El rol `owner` no cambia. Esto sale del material que pasaste (spec `0093`), no lo verifiqué contra el código.\n\n## Recorrido\n\nEntra por `POST /workspaces/{slug}/odoo`, que exige owner o admin.\n\n1. **Autentica** (`_authenticate_odoo`) con url, db, login y API key, y obtiene `admin_uid`.\n2. **Exige admin de sistema:** ese usuario tiene que estar en `base.group_system`. Si no, `ValueError`.\n3. **Detecta la versión** de Odoo. Falla si no la puede detectar o si es menor a la mínima soportada.\n4. **Decide el modo de vinculación** (`_resolve_link_mode`).\n5. **Guarda en `workspaces`** url, db, login, uid, API key y versión. El workspace queda conectado. Si otro workspace ya tiene el mismo `database.uuid`, responde 409.\n6. **Si cambió la URL**, limpia las identidades de los members.\n7. **Si el modo es `auto` o `manual`**, graba `odoo_user_id` en tu membresía y lanza `sync_user_api_key` en segundo plano.\n8. **Responde** con el workspace más `members_invalidated`, `warning`, `link_status` y `linked_odoo_user_id`.\n\n## A qué usuario te vincula\n\n| Modo | Cuándo | Resultado |\n|---|---|---|\n| `auto` | Por defecto, si tu email es igual a `odoo_login` | `admin_uid`, el usuario de las credenciales |\n| `manual` | El frontend manda `link_current_user_to_odoo='manual'` y `link_odoo_user_id` | El usuario elegido, después de verificar que existe |\n| `none` | Por defecto, si los emails no coinciden | No te vincula |\n\nLa vinculación es opcional porque las credenciales son del workspace y el owner no necesita identidad en Odoo. El chequeo de admin recae sobre el usuario de las credenciales, no sobre el que elijas en `manual`.\n\n## Si cambia la URL\n\n- Se borran `odoo_user_id` y `odoo_api_key` de **todos** los members, owner incluido, porque esos ids pueden no significar lo mismo en otra instancia.\n- `members_invalidated` informa cuántos fueron (0 si la URL no cambió).\n- Como la limpieza va antes de vincular, en `auto` o `manual` quedás vinculado de nuevo. En `none` quedás sin vínculo.\n- El flujo no vuelve a vincular a los demás members.\n\n## Lo que el material no aclara\n\n- Si cambiar solo la `db`, con la misma URL, invalida a los members. La condición dice `url_changed`; si es literal, los ids viejos quedarían apuntando a otra base. Es lo primero que miraría en el código.\n- Cómo se vuelven a vincular los demás members después de un cambio de URL.\n- En qué momento se lee el `database.uuid`.\n- Qué pasa si falla `sync_user_api_key`. Al correr en segundo plano, el material no muestra que ese error llegue a la respuesta.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11292,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1683,
+  "output_tokens_details": {
+   "thinking_tokens": 553
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11292,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1683,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11292,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11292
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

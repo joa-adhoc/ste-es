@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés revisar en el código (investigator.py, context_assembler.py, planner.py y synthesizer.py) qué pasa si falla una consulta de contexto, si falla el LLM del Planner o del Synthesizer, o si la investigación agota el tiempo o los límites? Necesito saber en cuáles de esos casos el usuario se queda sin insights y qué queda registrado (debug_note, logs) para distinguirlos de un silencio válido."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés mirar `investigator.py`, `context_assembler.py`, `planner.py` y `synthesizer.py` y confirmar qué pasa si la investigación agota el tiempo o los límites, si falla una consulta de contexto o si falla el LLM del Planner o del Synthesizer? En particular, ¿en cuáles de esos casos el usuario termina sin ver ningún insight y qué queda registrado?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés mirar `investigator.py`, `context_assembler.py`, `planner.py` y `synthesizer.py` y confirmarme qué pasa si la investigación agota el tiempo o los límites, si falla una consulta de contexto o si falla el LLM del Planner o del Synthesizer? En particular, ¿en cuáles de esos casos no se muestra nada y qué queda registrado (por ejemplo, en `debug_note`)?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Podés revisar en el código (investigator.py, context_assembler.py, planner.py y synthesizer.py) qué pasa si falla una consulta de contexto, si falla el LLM del Planner o del Synthesizer, o si la investigación agota el tiempo o los límites? Necesito saber en cuáles de esos casos el usuario se queda sin insights y qué queda registrado (debug_note, logs) para distinguirlos de un silencio válido.",
+ "followup_answer": "No pude revisarlo: el directorio de trabajo (`/tmp/ste-es-eval-lp94jrga`) está vacío y no tengo permiso para buscar en tu home. Así que **no está verificado** qué pasa ante ninguna de esas fallas.\n\nDel texto que pegaste solo sale esto:\n\n| Caso | ¿Sin insights? | Qué queda registrado |\n|---|---|---|\n| El Planner devuelve 0 hipótesis | Sí, es silencio válido | `silence_reason` en `PlannerOutput`; no dice si se guarda o se loguea |\n| Los filtros rechazan todo | Sí | `debug_note=\"synth_all_rejected: ...\"` |\n| Falla el juez por infraestructura | No por eso: el teaser pasa | No lo dice |\n| Falla una consulta de contexto | No lo dice | No lo dice |\n| Falla el LLM del Planner o del Synthesizer | No lo dice | No lo dice |\n| La investigación agota tiempo o límites | No lo dice | No lo dice |\n\nPara cerrarlo, abrí la sesión en el repo que tiene el pipeline, o copiá a este directorio esos cuatro archivos y el que orquesta las etapas. Ese último hace falta porque ahí pueden estar los `try/except`, el watchdog y los logs.\n\nEn el código voy a mirar:\n- **Errores:** si se propagan o se capturan y devuelven una lista vacía, que se vería igual que un silencio válido.\n- **Contexto:** si una consulta que falla corta las otras cinco o se sigue con contexto parcial.\n- **Límites:** si al agotarse se descarta la hipótesis o se usan los hallazgos parciales.\n- **Registro:** si `silence_reason` y `debug_note` llegan a un log o a la base, o se pierden.",
+ "followup_usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 13209,
+  "cache_read_input_tokens": 79350,
+  "output_tokens": 1024,
+  "output_tokens_details": {
+   "thinking_tokens": 119
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13209,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 750,
+    "cache_read_input_tokens": 30898,
+    "cache_creation_input_tokens": 156,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 156
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "1a69a9082e"
+ }
+}

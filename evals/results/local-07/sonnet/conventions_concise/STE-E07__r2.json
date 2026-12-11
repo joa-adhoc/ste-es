@@ -1,0 +1,47 @@
+{
+ "case": "STE-E07",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Son dos cosas distintas: `pytest` no se corre desde la raíz, y la expresión de `-k` necesita comillas internas:\n\n```bash\nmake test ARGS='-k \"a or b\"'\n```\n\n**`-k`:** `ARGS` se pega literal en la receta, así que sin las comillas internas pytest recibe `-k a or b` y toma `or` como un path. Si escribiste el comando exactamente sin ninguna comilla, además `make` toma `a`, `or` y `b` como targets propios.\n\n**`pytest` desde la raíz:** la configuración está en `tuqui_core/pyproject.toml` y desde la raíz no se lee, así que se pierde el modo asyncio y aparecen miles de fallas que no son del código. El error que viste probablemente sea el `conftest.py` de la raíz cortando la corrida a propósito; si dice otra cosa, pegámelo.\n\nUsá `make`, desde la raíz (es lo que corre CI):\n\n```bash\nmake test                                     # unit\nmake test ARGS=\"tests/test_rls.py -k policy\"  # subconjunto, paths relativos a tuqui_core/\n```\n\nSi necesitás `pytest` directo, hacé antes `cd tuqui_core`, y cargá `.env.test` si el test lee `os.environ`. Evitá `pytest tuqui_core/tests/...` desde la raíz: corre, pero se saltea el lock.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10872,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 892,
+  "output_tokens_details": {
+   "thinking_tokens": 414
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10872,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 892,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10872,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10872
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

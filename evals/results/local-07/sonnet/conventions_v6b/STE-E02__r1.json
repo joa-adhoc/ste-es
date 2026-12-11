@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**Para que la SPA muestre la descripción alcanza con que el cliente elija el idioma, pero igual tenés que tocar el backend** para guardar el mapa y devolverlo por la API. Además, si la descripción entra a un prompt, a un mail o sale por MCP, el backend también tiene que resolver el idioma.\n\n**Antes de arrancar:** tu material cita `0201_platform_connectors_description_i18n.sql`, así que la columna quizás ya exista. Y no dice quién consume la descripción. No tengo el código acá, así que fijate las dos cosas desde la raíz del repo:\n\n```bash\nls supabase/migrations/ | grep -i connector\ngrep -rn \"description_i18n\" supabase/ tuqui_core/ --include=*.sql --include=*.py\ngrep -rniE \"connector.*description|description.*connector\" --include=*.py .\n```\n\nEl último busca usos en prompts, mails o MCP. Puede no encontrar todo, así que seguí también quién lee la tabla.\n\n1. **Migración** (solo si no existe), con el siguiente número libre. La columna `description` queda como está:\n   ```sql\n   ALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n   ```\n   Si ya tenés datos en una columna `description_en`, portalos como hace `0206_features_i18n.sql`.\n\n2. **API:** devolvé `description_i18n` completo junto con `description`, sin filtrar por idioma. Usá lo que ya está en `tuqui_core/i18n.py`:\n   - al escribir, `normalize_i18n_keys`;\n   - al leer, `decode_i18n` (JSONB puede llegar como `str` o como `dict`).\n\n3. **Front**, en cada card o listado que muestre la descripción:\n   ```ts\n   localizedField(row.description_i18n, row.description, i18n.language)\n   ```\n\n4. **Editor del panel de admin:** dos campos, ES y EN, siguiendo `AdminAgentEditorPage.tsx:95-115`. Al guardar, mandá en `description_i18n` solo las claves con texto, y en `description` mandá `es || en`.\n\n5. **Backend, solo si hay prompt, mail o MCP:** usá la misma cadena (idioma exacto → `en` → `description`), con el idioma de `resolve_response_language(workspace_id, user_id)` y no de `Accept-Language`. La lógica sería esta, salvo que ya haya un helper para reusar:\n   ```python\n   i18n = decode_i18n(row[\"description_i18n\"]) or {}\n   text = i18n.get(lang) or i18n.get(\"en\") or row[\"description\"]\n   ```\n\n6. **Caché:** la SPA no necesita el idioma en el `queryKey` si recibe el mapa entero. Solo hace falta si algún endpoint que consume react-query devuelve el texto ya resuelto.\n\nPara probarlo, cargá un conector con los dos textos y cambiá el idioma de la interfaz. Probá también uno que tenga solo la `description` vieja, que se tiene que seguir viendo.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11821,
+  "cache_read_input_tokens": 47043,
+  "output_tokens": 2021,
+  "output_tokens_details": {
+   "thinking_tokens": 855
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11821,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1577,
+    "cache_read_input_tokens": 29207,
+    "cache_creation_input_tokens": 450,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 450
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

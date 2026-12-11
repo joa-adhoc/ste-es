@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 1,
+ "result": "El usuario autoriza en el provider, el backend cambia el `code` por tokens y después prueba las habilidades. **Si solo algunas no contestan, queda conectado y ve un aviso de conexión parcial.**\n\n## El flujo paso a paso\n\n**Preparación (una vez por server)**\n\n1. **Admin → backend:** registra el server con `auth_type=oauth_per_user`. Carga `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`.\n\n**Conexión (cada usuario)**\n\n2. **Usuario → front:** entra a `/connectors` y toca **Connect**.\n3. **Front → backend:** llama a `GET /api/mcp-oauth/{server_id}/start`. El backend devuelve la `authorize_url` con:\n   - **`state`:** vence a los 10 minutos y lleva `server_id`, `user_id`, `issued_at` y `nonce`. Puede sumar `code_verifier` (PKCE) y `scope_profile` (conectores de plataforma). El material lo llama \"firmado\", pero AES-GCM además lo cifra.\n   - **`access_type=offline` y `prompt=consent`:** Google necesita los dos para emitir un refresh token, incluso al reconectar. Los otros providers los ignoran.\n4. **Front → provider:** redirige el navegador. El usuario autoriza ahí.\n5. **Provider → backend:** redirige a `GET /api/mcp-oauth/callback?code=...&state=...`.\n6. **Backend → provider:** valida el `state`, cambia el `code` por tokens en `token_url` y los guarda cifrados en `user_mcp_oauth_tokens`.\n7. **Backend → provider:** prueba en paralelo todas las habilidades habilitadas.\n8. **Backend → front:** redirige según el resultado de la prueba. El destino depende del dueño de la conexión:\n   - **Usuario:** `/w/{slug}/settings/connectors`\n   - **Cuenta de servicio:** `/w/{slug}/settings/members/{member_id}`\n\n**Uso posterior**\n\n9. **Backend → provider:** al armar los toolsets, renueva el token si le quedan menos de 60 segundos (`refresh_if_expired`).\n\n**Sobre `resource` (RFC 8707):** viaja al autorizar, al canjear el `code` y al renovar. El backend lo manda solo si el discovery lo guardó. Adivinarlo es peor, porque el servidor de autorización rechaza un valor que no reconoce.\n\n## Si las habilidades no contestan\n\n| Resultado de la prueba | Tokens | Redirect | Qué ve el usuario |\n|---|---|---|---|\n| Contestan todas | Quedan | `?connected={server_id}` | Conectado |\n| Contestan algunas | Quedan | `connect_warning=<habilidades>` | Banner de conexión parcial |\n| No contesta ninguna | **Se borran** | `connect_error=<motivo>` | Banner de error en la card |\n\nLa razón: si ninguna contesta, el token no sirve para nada. Si algunas contestan, desconectar al usuario le quitaría también las que sí puede usar.\n\n## Lo que el material no dice\n\nNo revisé el código, así que estos puntos quedan abiertos:\n\n- Qué pasa si el usuario rechaza el permiso, el `state` venció o falla el canje.\n- Qué pasa si falla la renovación del token.\n- Si una habilidad que falló se vuelve a probar sola, o hay que reconectar.\n- Si el `nonce` se controla para que el `state` se use una sola vez.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11425,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2004,
+  "output_tokens_details": {
+   "thinking_tokens": 771
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11425,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2004,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11425,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11425
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

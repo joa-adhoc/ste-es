@@ -1,0 +1,47 @@
+{
+ "case": "STE-E17",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "La excepción no corta el turno: `_wrap_tool` (en `agent.py`) la atrapa y le devuelve al modelo un texto de error como resultado de la tool.\n\n**Del fallo al modelo**\n\n1. La tool falla.\n2. Si tira un `ToolError`, `_wrap_tool` lo usa directo. Ese error ya trae `error_class`, `message` y `retry_after_seconds`.\n3. Si es otra excepción (de Python o de httpx), `classify_unknown` le asigna una `ErrorClass`.\n4. El modelo ve `[TOOL_ERROR class=X]: mensaje`.\n\nCon Odoo hay dos casos distintos. `CONNECTION` significa que Odoo está caído. `ODOO_NOT_CONNECTED` significa que nadie lo conectó para ese run, así que a esa persona no se le dice que la conexión se cayó.\n\n**El corte de reintentos**\n\n`DoomLoopGuard` (en `guards.py`) cuenta los fallos por tool, argumentos y clase de error. Al tercero igual, `_wrap_tool` devuelve un `FATAL` e impide más llamadas idénticas.\n\nAdemás corta `CONNECTION` y `ODOO_NOT_CONNECTED` aunque cambie la tool, cada una con su aviso.\n\n**Qué se puede escapar del corte**\n\n- **Un éxito borra todos los contadores.** Si el modelo alterna la llamada que falla con otra que funciona, nunca llega a 3.\n- **Cualquier cambio cuenta como intento nuevo.** Con otros argumentos u otra clase de error, el contador es distinto. Los cortes de Odoo entre tools son la excepción.\n\nEsto sale solo del material que pegaste; no lo verifiqué en el código. El material tampoco dice:\n\n- qué ve la persona en la pantalla del chat;\n- con cuántos fallos se activa el corte de Odoo entre tools;\n- si `retry_after_seconds` llega al modelo: el formato de `for_llm()` no lo muestra.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11025,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1342,
+  "output_tokens_details": {
+   "thinking_tokens": 637
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11025,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1342,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11025,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11025
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

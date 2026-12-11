@@ -1,0 +1,47 @@
+{
+ "case": "STE-E14",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Los insights diarios salen de un paso que junta contexto y tres etapas en cadena (planificar, investigar y redactar), que terminan guardando entre 0 y 2 teasers en la tabla de insights.\n\n**Qué hace cada paso y qué entrega**\n\n0. **Context Assembler** hace 6 consultas en paralelo, con los permisos (RLS) del usuario: perfil de la empresa, perfil del usuario, memoria compartida, memoria personal, conversaciones de los últimos 7 días e insights mostrados en los últimos 14, para no repetirlos.\n   - **Entrega al Planner:** un markdown de unos 2 a 4 mil tokens.\n1. **Planner** (por defecto pensado para Gemini Flash, configurable) decide qué vale la pena mirar.\n   - **Entrega al Investigator:** una lista de hipótesis, cada una con un registro (`dato`, `alerta`, etc.), o la lista vacía con el motivo (`silence_reason`).\n2. **Investigator** es un agente con herramientas de solo lectura que investiga hasta 3 hipótesis a la vez. El tiempo de cada una es `(watchdog_sec - 30) / cantidad de hipótesis`, y el registro fija cuánto puede trabajar:\n\n   | Registro | Iteraciones | Llamadas a herramientas | Razonamiento |\n   |---|---|---|---|\n   | `dato`, `celebracion` | 4 | 6 | mínimo |\n   | `observacion` | 8 | 15 | bajo |\n   | `alerta`, `analisis` | 12 | 25 | medio |\n\n   - **Entrega al Synthesizer:** los hallazgos (`InvestigationFindings`).\n3. **Synthesizer** redacta los teasers y los pasa por tres filtros en orden:\n   - **Patrones sospechosos:** rechaza textos de relleno como \"cliente A\", \"seguramente\" o \"[nombre]\".\n   - **Respaldo en los hallazgos:** cada entidad y cada número del teaser tiene que aparecer en los resúmenes de la investigación (coincidencia aproximada de 75 o más).\n   - **Juez LLM:** el mismo modelo, con temperatura 0, dice si el teaser está respaldado.\n\n**Cuándo no se muestra nada**\n\n- **El Planner no propone hipótesis.** Es un silencio válido y no se genera ningún teaser.\n- **Los filtros rechazan todos los teasers.** Queda la nota `synth_all_rejected: ...`.\n\nEl rango \"0-2 teasers\" admite además que no salga ninguno por otro motivo, pero el material no dice cuál. Tampoco explica qué pasa si falla una consulta o un modelo, o si una investigación agota su tiempo o sus topes. La excepción es el juez: si falla por infraestructura, el teaser **pasa**, así que en ese caso puede mostrarse algo que el tercer filtro no revisó.\n\nEl material tampoco dice qué dispara la corrida diaria. Todo esto sale solo de lo que pegaste; no lo contrasté con el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11540,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1776,
+  "output_tokens_details": {
+   "thinking_tokens": 709
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11540,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1776,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11540,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11540
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

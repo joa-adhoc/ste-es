@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Tu migración **no se aplica desde el preview del PR**: se aplica recién con el deploy de `staging` o `main`, después del merge. Para eso, el archivo tiene que llevar esta línea cerca del inicio:\n\n```sql\n-- destructive: true\n```\n\n| Dónde | ¿Se aplica? |\n|---|---|\n| PR environment de Railway (usa la base de staging) | No. La saltea sin registrarla, aunque herede el flag de staging, porque la rama no es `staging` ni `main` |\n| CI: postgres de los workflows, stack e2e y pytest | Sí. Son bases efímeras con el opt-in activado |\n| Local con `make migrate` | No. Esa base se comparte entre worktrees |\n| Deploy de `staging` | Sí, si tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` |\n| Deploy de `main` | Sí, con la misma condición |\n\nComo al saltearla no la registra en `_migrations`, el siguiente deploy que cumpla las dos condiciones la aplica.\n\n**Sin el marker**, el preview la aplica apenas despliega y dropea la columna en la base de staging, que todavía usa el código anterior. Se rompe staging para todos.\n\nPara tener en cuenta:\n\n- **Prod:** el material no dice si el entorno de prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. Revisalo antes del merge, porque sin el flag la migración se saltea.\n- **Preview:** la columna sigue existiendo. Si es `NOT NULL` sin valor por defecto y tu código nuevo ya no la completa, esperaría que los inserts fallen ahí (es una deducción, no lo probé).\n- **Archivo mixto:** si además trae cambios aditivos que el preview necesita, ponelos en otro archivo sin marker. Con el marker se saltea el archivo entero.\n\nMe basé solo en el texto que pegaste; no revisé `migrate.py` ni la configuración de Railway.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11165,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1312,
+  "output_tokens_details": {
+   "thinking_tokens": 612
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11165,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1312,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11165,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11165
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

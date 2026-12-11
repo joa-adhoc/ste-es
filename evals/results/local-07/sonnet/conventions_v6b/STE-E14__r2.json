@@ -1,0 +1,47 @@
+{
+ "case": "STE-E14",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Los insights diarios salen de un paso que junta contexto y tres etapas en serie: planear hipótesis, investigarlas y redactar. El resultado son entre 0 y 2 teasers, que se guardan (upsert) en la tabla `insights`.\n\n**0. Armado del contexto** (`context_assembler.py`)\nHace 6 consultas en paralelo, con los permisos (RLS) del usuario:\n- el perfil del workspace y el del usuario;\n- la memoria compartida y la personal;\n- las conversaciones de los últimos 7 días (título y último mensaje, sin resumir);\n- los datos ya mostrados en los últimos 14 días, para no repetirlos.\n\n**Le pasa al Planner** un texto en markdown de unos 2 a 4 mil tokens.\n\n**1. Planner** (`planner.py`)\nUn modelo (Gemini Flash en el diagrama, configurable) lee ese contexto y propone qué vale la pena investigar. Cada hipótesis tiene un registro: `dato`, `celebracion`, `observacion`, `alerta` o `analisis`.\n\n**Le pasa al Investigator** una lista de 0 o más hipótesis, o el motivo del silencio (`silence_reason`).\n\n**2. Investigator** (`investigator.py`)\nUn agente investiga cada hipótesis con herramientas de solo lectura, hasta 3 a la vez. El tiempo de cada una es `(watchdog_sec - 30) / cantidad de hipótesis`, y el registro define cuánto puede profundizar:\n\n| Registro | Iteraciones | Llamadas a herramientas | Razonamiento |\n|---|---|---|---|\n| `dato`, `celebracion` | 4 | 6 | mínimo |\n| `observacion` | 8 | 15 | bajo |\n| `alerta`, `analisis` | 12 | 25 | medio |\n\n**Le pasa al Synthesizer** los hallazgos (`InvestigationFindings`).\n\n**3. Synthesizer y controles** (`synthesizer.py`, `guards.py`)\nRedacta los teasers y los pasa por tres filtros, en orden:\n1. **Patrones sospechosos:** descarta textos de relleno o dudosos, como \"cliente A\", \"seguramente\" o \"[nombre]\".\n2. **Respaldo textual:** cada entidad y cada número tiene que aparecer en los resúmenes de la investigación, con una similitud de al menos 75.\n3. **Juez:** el mismo modelo, con temperatura 0, decide si el teaser está respaldado. Si el juez falla por infraestructura, el teaser pasa igual.\n\n**Cuándo no muestra nada**\n- El Planner no propone ninguna hipótesis. Es un silencio válido.\n- Los filtros rechazan todos los teasers. Queda `synth_all_rejected: ...` en `debug_note`.\n- El diagrama admite 0 teasers al final, pero el material no dice si el Synthesizer puede no redactar ninguno sin que haya rechazos. Tampoco dice qué pasa si el Investigator agota el tiempo o los topes, o si falla una etapa.\n\n**Un punto para revisar:** el umbral de 75 puede dejar pasar números equivocados. Por cómo se calcula `partial_ratio`, \"1350\" contra \"1250\" da 75 y aprobaría el segundo filtro. Quedaría el juez como única defensa. No lo probé contra el código; se confirma con un test de `guards.py` con ese par.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11538,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1784,
+  "output_tokens_details": {
+   "thinking_tokens": 585
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11538,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1784,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11538,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11538
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

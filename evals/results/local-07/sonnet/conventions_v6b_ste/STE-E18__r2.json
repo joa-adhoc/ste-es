@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Una memoria se guarda en su ámbito (personal o del workspace), en cada turno entra al prompt resumida, y cuando hay muchas se borran las más viejas o se dejan afuera del turno las menos parecidas al mensaje.\n\n**Ciclo de vida**\n\n1. **Guardado.** El modelo guarda la memoria como personal (solo para esa persona) o del workspace (compartida con el equipo). Hay un tope de 50 por persona y 50 por workspace.\n2. **Inyección en cada turno.** `_load_chat_setup` (`tuqui_core/chat/agent.py`) arma un bloque por ámbito, después de `CURRENT USER` y antes del bloque del proyecto. De cada memoria entra solo un encabezado: el título más el resumen o, si no hay resumen, hasta 250 caracteres del cuerpo.\n3. **Lectura a demanda.** Si el cuerpo pasa los 250 caracteres y no hay resumen, el encabezado termina en `[read]`. Si el modelo necesita el texto completo, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas**\n\nSon dos mecanismos distintos:\n\n| | Tope de 50 | Presupuesto del prompt |\n|---|---|---|\n| Cuándo actúa | Al guardar la número 51 | Cuando los encabezados pasan los 12.000 caracteres (unos 3.000 tokens) |\n| Qué hace | Borra la más vieja por `created_at`, en la misma transacción | Deja las más parecidas al mensaje actual (con `rapidfuzz`) |\n| Se pierde la memoria | Sí | No, solo queda afuera de ese turno |\n| Quién se entera | El modelo, por la respuesta de la tool | El material no lo dice |\n\n**Consecuencias a tener en cuenta**\n\n- **Se borra por antigüedad, no por uso.** Una memoria vieja pero importante se va igual, y a la persona no se le avisa por fuera de lo que le cuente el modelo. En el workspace, eso afecta a todo el equipo.\n- **El presupuesto se puede pasar bastante antes de los dos topes.** Con 50 memorias de 250 caracteres más sus títulos ya se superan los 12.000, y entre los dos ámbitos puede haber 100.\n- **El filtro compara texto, no significado.** `rapidfuzz` mide parecido entre cadenas, así que una memoria relevante escrita con otras palabras puede quedar afuera.\n- **Con resumen no hay `[read]`.** Según la regla tal como está escrita, el modelo podría no saber que hay un cuerpo más largo para leer.\n\nEsto sale solo del material que pegaste; no lo contrasté con el código. El material tampoco dice qué dispara el guardado, si editar una memoria cambia su antigüedad, ni si el modelo puede llegar a las que quedaron afuera del turno.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10931,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1569,
+  "output_tokens_details": {
+   "thinking_tokens": 561
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10931,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1569,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10931,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10931
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

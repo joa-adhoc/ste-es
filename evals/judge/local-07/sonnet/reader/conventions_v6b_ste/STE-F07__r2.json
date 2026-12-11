@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Al principio me decís que se concilia contra la factura que indico, pero después que Odoo puede reemplazar mi selección por toda la deuda del cliente: ¿en qué caso pasa y cómo lo evito en una carga masiva? Y pasame una tabla de cada columna con el nombre que veo en pantalla, si es obligatoria y qué valor va (por ejemplo, qué pongo en diario, método de pago y retención), porque los nombres técnicos no los entiendo."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Primero me decís que sí, que al confirmar se concilia contra la factura que indique, pero después que Odoo puede reemplazar mi selección por toda la deuda abierta. ¿En qué casos pasa eso y cómo lo evito al importar? Si tengo que corregirlo a mano recibo por recibo, la carga masiva no me sirve. Y explicame con los nombres que veo en pantalla a qué corresponde cada columna de los archivos (sobre todo las de deudas, cheques y retenciones), así sé cómo completarlas y reconocerlas al importar."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás qué es cada columna con el nombre que veo en la pantalla de Odoo, cuáles son obligatorias y qué escribo exactamente en cada una (por ejemplo en DIARIO, METODO DE PAGO y RETENCION), con una fila de ejemplo completa? Los nombres como `to_pay_move_line_ids/id` o `l10n_ar_withholding_line_ids/tax_id` no los entiendo."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "Al principio me decís que se concilia contra la factura que indico, pero después que Odoo puede reemplazar mi selección por toda la deuda del cliente: ¿en qué caso pasa y cómo lo evito en una carga masiva? Y pasame una tabla de cada columna con el nombre que veo en pantalla, si es obligatoria y qué valor va (por ejemplo, qué pongo en diario, método de pago y retención), porque los nombres técnicos no los entiendo.",
+ "followup_answer": "**Tu selección se reemplaza si la columna de deudas va vacía, o si después de importar cambiás el cliente, la compañía o el tipo en el borrador.** En esos casos Odoo carga toda la deuda abierta, y al confirmar concilia contra lo que el importe alcance a cubrir. Antes lo dije de forma muy amplia: si la columna va completa, la importación debería respetarla, pero no lo probé.\n\n**Cómo evitarlo en la carga masiva**\n1. Completá la columna de deudas en **todos** los recibos y pagos. Si una factura tiene cuotas, poné el identificador de cada cuota que se paga.\n2. Importá primero un solo recibo, de un cliente con dos o más facturas abiertas, indicando solo una.\n3. Abrilo y revisá que en las deudas figure solo esa. Confirmalo y mirá que haya quedado saldada esa factura.\n4. Si salió bien, importá el resto y no cambies cliente, compañía ni tipo en los borradores. Si alguno está mal, volvé a elegir la factura antes de confirmar.\n\n**Columnas** (los nombres en pantalla son los que espero ver; no los verifiqué en la base del cliente)\n\n| Columna del archivo | En pantalla | ¿Obligatoria? | Qué va |\n|---|---|---|---|\n| `id` | (no se ve) | Recomendada | Un código tuyo, distinto por registro: `imp_recibo_001` |\n| `partner_type` | Cliente o proveedor | Sí | `customer` en recibos, `supplier` en pagos |\n| `payment_type` | Tipo de pago | Sí | `inbound` si entra plata, `outbound` si sale |\n| `partner_id` | Cliente / Proveedor | Sí | Nombre exacto, como figura en Odoo |\n| `date` | Fecha | Sí | `2026-12-11` |\n| `journal_id` | Diario | Sí | Nombre exacto del banco o caja, por ejemplo `Banco Galicia` |\n| `payment_method_line_id` | Método de pago | Sí | El que ofrece ese diario, por ejemplo `Manual`; en cheques, el método de cheques |\n| `amount` | Importe | Sí, salvo con cheques | `1000.00` |\n| `to_pay_move_line_ids/id` | Deudas | Sí, para elegir la factura | El identificador que sacás al exportar los apuntes |\n| `l10n_latam_new_check_ids/name` | Cheques: Número | Sí, con cheques | `00000001` |\n| `.../payment_date` | Cheques: Fecha de pago | Sí, con cheques | `2027-01-10` |\n| `.../bank_id` | Cheques: Banco | No | Nombre del banco; vacío, sale del cliente |\n| `.../issuer_vat` | Cheques: CUIT del emisor | No | CUIT válido; vacío, sale del cliente |\n| `.../amount` | Cheques: Importe | Sí, con cheques | Mayor a 0 |\n| `l10n_ar_withholding_line_ids/tax_id` | Retenciones: Impuesto | Sí, si hay retención | Nombre exacto del impuesto de retención, como figura en Contabilidad › Configuración › Impuestos |\n| `.../name` | Retenciones: Número | No | En recibos, el número del certificado del cliente; en pagos, vacío |\n| `.../base_amount` | Retenciones: Base | Completala en recibos | Monto sobre el que se calculó |\n| `.../amount` | Retenciones: Importe | Completalo en recibos | Monto retenido |\n\n**Para no adivinar diario, método y retención:** cargá a mano un recibo de cada tipo y exportalo con «compatible con importación», eligiendo esos campos. Vas a ver cómo escribe Odoo cada valor y cada columna.\n\nSi `Manual` se repite en varios diarios, la importación puede tomar el de otro. En ese caso exportá el identificador externo del método y usá la columna `payment_method_line_id/id`.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 13232,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3650,
+  "output_tokens_details": {
+   "thinking_tokens": 2246
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13232,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3650,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 13232,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 13232
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "7a097f32ec",
+  "persona": "consultoria"
+ }
+}

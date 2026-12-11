@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**Tenés que tocar el backend aunque resuelva el cliente**, porque la API tiene que guardar y devolver el mapa de idiomas. Que además tenga que **elegir el idioma** depende de si la descripción llega a un prompt, un mail o el MCP saliente. No lo pude verificar porque en mi directorio no está el código.\n\n**Antes de empezar:** el material cita `0201_platform_connectors_description_i18n.sql`, así que la columna probablemente ya exista. En el repo:\n\n```bash\ngit grep -n \"description_i18n\" -- supabase/migrations tuqui_core '*.ts' '*.tsx'\ngit grep -n \"platform_connectors\"   # quién lee la descripción\n```\n\nSi ya está la migración, no crees otra y completá solo lo que falte. Esto vale para `platform_connectors`; si hablás de otra tabla de conectores, necesita su propia migración.\n\n**1. Migración** (solo si falta). La columna `description` queda como está:\n\n```sql\nALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n```\n\nSi ya hubiera una columna `description_en` con datos, portalos como hace `0206_features_i18n.sql`.\n\n**2. API** (siempre). Usá los helpers de `tuqui_core/i18n.py` (revisá la firma, no la vi):\n\n- **Al leer:** agregá `description_i18n` al `SELECT` y al schema de respuesta, pasalo por `decode_i18n` y devolvé el mapa entero junto con `description`.\n- **Al guardar:** aceptá `description_i18n` en el request y pasalo por `normalize_i18n_keys`.\n\n**3. Front.** Sumá `description_i18n` al tipo del conector y, donde se muestre:\n\n```ts\nlocalizedField(connector.description_i18n, connector.description, i18n.language)\n```\n\n**4. Editor.** Dos inputs (ES / EN) en el panel de admin, con `AdminAgentEditorPage.tsx:95-115` de referencia. Al guardar, mandá solo las claves no vacías y copiá `es || en` en `description`.\n\nCuidado con los conectores que ya existen: si el mapa está vacío, precargá el texto de `description` en su idioma (supongo que español). Si no, alguien que complete solo EN pisa el texto original.\n\n**5. Solo si va a un prompt, mail o MCP.** En ese consumidor, resolvé en el backend con la cadena `idioma → en → description`, y sacá el idioma de `resolve_response_language(workspace_id, user_id)`, no de `Accept-Language`. La pantalla sigue resolviendo en el cliente.\n\nEl idioma va en el `queryKey` de react-query únicamente si la respuesta que consume la SPA ya viene resuelta por el servidor.\n\n**Para probarlo:** mirá un conector con ES y EN, otro con solo EN y uno viejo sin mapa, cambiando el idioma de la interfaz. En los tres tiene que aparecer una descripción.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11944,
+  "cache_read_input_tokens": 47074,
+  "output_tokens": 2108,
+  "output_tokens_details": {
+   "thinking_tokens": 955
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11944,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1591,
+    "cache_read_input_tokens": 29238,
+    "cache_creation_input_tokens": 542,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 542
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

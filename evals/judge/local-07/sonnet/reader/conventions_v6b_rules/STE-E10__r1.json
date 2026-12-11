@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Qué pasa cuando un agent por webhook cae en \"ask\", donde nadie puede contestar? ¿Se bloquea, queda pendiente o falla? Es el caso que te preocupaba y la respuesta no lo cierra.",
+   "note": "La primera oración responde bien el caso del chat (el allow del miembro gana al ask del admin) y el orden de decisión está claro. Pero el segundo caso queda abierto en lo que importa: se dice que vale el \"ask\" del workspace, y no qué ocurre en ejecución. Además, la respuesta es una inferencia del material pegado, sin verificar contra el código."
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés mirar en `tuqui_core/chat/client_facing_core.py` qué pasa con un \"ask\" en un turno por webhook, donde nadie puede contestar? ¿La tool se bloquea, queda pendiente de aprobación, falla o termina ejecutándose?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés mirar en `tuqui_core/chat/client_facing_core.py` qué pasa cuando un agent por webhook cae en \"ask\" y no hay nadie para contestar? ¿La tool se bloquea, queda pendiente de aprobación o falla el turno?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "dato",
+ "followup": "¿Qué pasa cuando un agent por webhook cae en \"ask\", donde nadie puede contestar? ¿Se bloquea, queda pendiente o falla? Es el caso que te preocupaba y la respuesta no lo cierra.",
+ "followup_answer": "Todavía no puedo cerrarlo. El directorio de trabajo está vacío, así que no tengo `tuqui_core/chat/permissions.py` ni `tuqui_core/chat/client_facing_core.py`. Tampoco hay ningún repo para leer.\n\nLo que sé es lo que dice el material: en un webhook el evaluador devuelve **ASK** cuando el workspace lo tiene en \"ask\". El material no dice qué hace el gate de runtime con ese resultado cuando no hay nadie para contestar. No sé si bloquea, queda pendiente o falla. Cualquiera de las tres es posible y no voy a elegir una sin verla.\n\nPara cerrarlo, buscá estas tres cosas en el repo de `tuqui_core`:\n\n1. **Qué hace el gate con ASK.** Buscá quién llama a `evaluate_permission` y qué ramas tiene después. Ahí se ve si ASK sin canal interactivo se convierte en DENY, espera una aprobación o lanza una excepción.\n   ```\n   grep -rn \"evaluate_permission\" tuqui_core/\n   ```\n2. **Si el canal declara que no puede preguntar.** Mirá `ChannelProfile`, que ya tiene `personal_identity_applies`. Fijate si tiene otro campo parecido (algo como `can_ask` o `interactive`) y qué valor tiene para `webhook`.\n3. **Qué registra la auditoría.** `tool_usage_log` guarda `permission_action`. Si tenés un webhook de prueba, ejecutalo con una tool en \"ask\" y mirá qué fila queda. Es la prueba más rápida y no depende de leer el código.\n\nSi me pasás el repo o esos fragmentos, te lo cierro con evidencia. Hasta entonces, el comportamiento del webhook con \"ask\" queda **no verificado**.",
+ "followup_usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 12489,
+  "cache_read_input_tokens": 47839,
+  "output_tokens": 897,
+  "output_tokens_details": {
+   "thinking_tokens": 88
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12489,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 640,
+    "cache_read_input_tokens": 30002,
+    "cache_creation_input_tokens": 324,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 324
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "66fea1c2af"
+ }
+}

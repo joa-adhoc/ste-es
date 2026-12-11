@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**No alcanza con el cliente.** El backend lo tocás siempre, porque tiene que guardar y devolver el mapa de idiomas. Lo que depende del consumidor es quién *elige* el idioma.\n\n**Antes de empezar:** la guía cita `0201_platform_connectors_description_i18n.sql`, así que la columna `description_i18n` probablemente ya exista. No pude verificarlo porque no tengo el repo acá. Revisalo:\n\n```bash\ngrep -rn \"description_i18n\" supabase/migrations tuqui_core <carpeta-del-front>\ngrep -rn \"platform_connectors\" --include=\"*.py\" .\n```\n\nEl segundo comando sirve además para ver si la descripción entra a un prompt, a un mail o sale por MCP.\n\n1. **Migración** (solo si la columna no existe). No toques `description`:\n   ```sql\n   ALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n   ```\n2. **API, lectura:** devolvé `description` y `description_i18n` con el mapa entero, pasado por `decode_i18n`, sin filtrar por idioma.\n3. **API, escritura:** aceptá `description_i18n` y pasalo por `normalize_i18n_keys` antes de guardar.\n4. **Front, listados y cards:**\n   ```ts\n   localizedField(row.description_i18n, row.description, i18n.language)\n   ```\n5. **Editor de admin:** dos inputs (ES y EN). Al guardar, mandá solo las claves no vacías y copiá `es || en` en `description`. Tenés el ejemplo en `AdminAgentEditorPage.tsx:95-115`.\n6. **Solo si la descripción va a un prompt, mail o MCP:** además resolvela en el backend con `idioma → en → description`, tomando el idioma de `resolve_response_language(workspace_id, user_id)` y no de `Accept-Language`. Si la SPA termina mostrando un texto resuelto en el server, sumá el idioma al `queryKey`.\n\nSi solo la pinta la SPA, el paso 6 no va. En mi opinión, conviene confirmarlo con el `grep` antes de darlo por hecho: la descripción de un conector es candidata a terminar en el contexto del modelo.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11636,
+  "cache_read_input_tokens": 46913,
+  "output_tokens": 1447,
+  "output_tokens_details": {
+   "thinking_tokens": 568
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11636,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1088,
+    "cache_read_input_tokens": 29068,
+    "cache_creation_input_tokens": 413,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 413
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

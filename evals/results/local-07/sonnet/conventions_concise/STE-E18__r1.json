@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Una memoria la guarda el modelo, entra resumida al system prompt en cada turno y, si hay demasiadas, pasa por dos filtros distintos: uno la borra y el otro solo la deja afuera del prompt.\n\n**Ciclo de vida**\n\n1. **Guardado.** El modelo la crea (por lo que se ve, con la tool `manage_memory`) en uno de dos alcances: usuario (personal) o workspace (compartida con el equipo).\n2. **Inyección.** En cada turno, `_load_chat_setup` (`tuqui_core/chat/agent.py`) arma el system prompt y pone las memorias después del bloque `CURRENT USER` y antes del de proyecto, primero las de workspace y después las personales.\n3. **Qué se ve de cada una.** El título más el resumen. Si no tiene resumen, van los primeros 250 caracteres del cuerpo, y si el cuerpo es más largo se marca con `[read]`.\n4. **Lectura completa.** Cuando el modelo necesita todo el contenido, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas**\n\n| | Tope de cantidad | Tope de tamaño en el prompt |\n|---|---|---|\n| Límite | 50 por usuario y 50 por workspace | 12.000 caracteres de encabezados (unos 3K tokens) |\n| Cuándo actúa | Al guardar la número 51 | Al armar el prompt de un turno |\n| Criterio | Sale la más vieja por `created_at` | Quedan las más parecidas al mensaje actual (rapidfuzz) |\n| Efecto | Se borra, en la misma transacción | No entra en ese turno, pero sigue guardada |\n\n**A tener en cuenta**\n\n- El borrado es por antigüedad, no por uso: una memoria vieja que se consulta todo el tiempo se pierde igual. El modelo se entera por la respuesta de la tool; el material lo llama \"silencioso\", así que entiendo que a la persona no se le avisa.\n- Con los dos alcances llenos pueden ser 100 memorias. Con encabezados largos se supera el presupuesto, y lo que mantiene el costo cerca de 3K tokens es ese filtro, no el tope de 50.\n- Como el filtro compara texto, una memoria relevante pero escrita con otras palabras que el mensaje podría quedar afuera.\n- Según la regla descripta, una memoria con resumen no lleva `[read]`, así que el modelo podría no saber que el cuerpo tiene más.\n\nEsto sale solo del material que pegaste; no lo contrasté con el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10750,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1375,
+  "output_tokens_details": {
+   "thinking_tokens": 475
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10750,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1375,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10750,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10750
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

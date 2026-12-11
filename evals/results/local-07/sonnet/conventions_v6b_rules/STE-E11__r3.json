@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La migración **no se aplica a la base de staging desde el preview de tu PR**. Se aplica ahí y en prod recién con los deploys de `staging` y `main`, siempre que lleve el marcador. Poné esta línea cerca del inicio del archivo:\n\n```sql\n-- destructive: true\nALTER TABLE mi_tabla DROP COLUMN mi_columna;\n```\n\n| Momento | ¿Se aplica? |\n|---|---|\n| Local con `make migrate` | No. Esa base se comparte entre worktrees. |\n| CI del PR (postgres del workflow, e2e, pytest) | Sí, en bases efímeras que tienen habilitadas las destructivas. |\n| Preview del PR en Railway | No. Hereda `MIGRATIONS_ALLOW_DESTRUCTIVE=1`, pero la rama no es `staging` ni `main`. |\n| Deploy de `staging` | Sí, si tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. |\n| Deploy de `main` (prod) | Sí, con la misma condición. |\n\nCuando el runner la saltea, no la registra en `_migrations`, así que un deploy posterior la puede aplicar.\n\n**Ojo con esto:**\n- **Sin el marcador**, el preview la aplica contra la base de staging y rompe el código anterior, que sigue corriendo ahí.\n- **Flag en prod:** el texto no dice si prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. Confirmalo, porque sin el flag el runner la saltea y la columna queda.\n- **Cambios aditivos:** si tu PR también agrega columnas o tablas, ponelos en otro archivo, sin marcador. El preview los necesita, y esos sí se aplican a la base de staging antes del merge.\n- **Otros previews:** cuando staging aplique el drop, un preview de otra rama que todavía use la columna va a fallar. Esto lo deduzco de que comparten la base.\n\nMe basé solo en el texto que pegaste; no revisé el runner ni la configuración de Railway. El detalle sobre los aditivos y el renombrado de archivos está en `docs/infra-ci-cd.md`, sección \"Un PR preview escribe en la base de staging\".",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11212,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1503,
+  "output_tokens_details": {
+   "thinking_tokens": 709
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11212,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1503,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11212,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11212
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

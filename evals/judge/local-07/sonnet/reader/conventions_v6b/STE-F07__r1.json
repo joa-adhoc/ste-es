@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Cómo consigo cada dato que va entre < > y qué columnas son obligatorias? Explicámelo desde la pantalla: de dónde saco el <ID_METODO> / <ID_METODO_CHEQUES>, cómo completo el diario, la retención y el apunte, y pasame un ejemplo de un renglón ya completo."
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿De dónde saco, desde la pantalla, el <ID_METODO> y el <ID_METODO_CHEQUES>? ¿Y qué escribo exactamente en <RETENCION>: el nombre del impuesto tal como figura en Odoo u otra cosa? Explicámelo paso a paso, como hiciste con el apunte, y mostrame un renglón completo de ejemplo."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿De dónde saco, desde la pantalla de Odoo, cada dato que va entre < >? Sobre todo <ID_METODO>, que no sé qué es, y qué escribo en <RETENCION> y <DIARIO> (¿el nombre tal como se ve o un identificador?). ¿Me mostrás un renglón completo de ejemplo con valores reales y qué es cada columna con el nombre que tiene en pantalla?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": false,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "aclaracion",
+ "followup": "¿Cómo consigo cada dato que va entre < > y qué columnas son obligatorias? Explicámelo desde la pantalla: de dónde saco el <ID_METODO> / <ID_METODO_CHEQUES>, cómo completo el diario, la retención y el apunte, y pasame un ejemplo de un renglón ya completo.",
+ "followup_answer": "Los datos que son ID salen de exportar la lista en Odoo; el resto se escribe tal como se ve en pantalla.\n\n**Columnas obligatorias**\n\n| Columna | Qué va | De dónde sale |\n|---|---|---|\n| `partner_type`, `payment_type` | Recibo: `customer`, `inbound`. Pago: `supplier`, `outbound` | Fijo |\n| `partner_id` | Nombre exacto del cliente o proveedor | Su ficha en Contactos |\n| `date` | `2026-12-11` (año-mes-día) | La fecha del recibo o pago |\n| `journal_id` | Nombre exacto del diario | Contabilidad › Configuración › Diarios |\n| `payment_method_line_id/id` | ID del método dentro de ese diario | Ver paso 1 |\n\nAdemás:\n- **Importe (`amount`):** va en todos los casos sin cheques.\n- **Cheques:** número, fecha de pago e importe de cada uno. Banco y CUIT pueden ir vacíos.\n- **Retención:** si hay línea, el impuesto es obligatorio. En recibos completá también número de certificado, base e importe.\n- **Deuda:** hace falta solo para elegir qué factura se salda.\n\n**Cómo sacar los ID**\n\nEn todas las exportaciones, marcá las filas, andá a **Acción › Exportar** y tildá la opción «compatible con importación». El ID sale en la columna `id`.\n\n1. **`<ID_METODO>` y `<ID_METODO_CHEQUES>`:** en la lista de Diarios, marcá el diario y agregá a la exportación el ID y el nombre de los métodos de pago entrantes (recibos) o salientes (pagos). Copiá el ID del método que vas a usar; para cheques, el de cheques nuevos de ese diario.\n2. **`<RETENCION>`:** en Contabilidad › Configuración › Impuestos, filtrá la retención (de clientes o de proveedores, según el caso) y exportala. Al usar el ID, el encabezado pasa a ser `l10n_ar_withholding_line_ids/tax_id/id`.\n3. **`<ID_APUNTE>`:** en Contabilidad › Apuntes contables, buscá por número de factura, quedate con la línea de la cuenta a cobrar o a pagar y exportala.\n\n**Ejemplo de recibo completo** (datos inventados: factura de 100.000, retención de 2.000)\n\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id/id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id/id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\ncustomer,inbound,Cliente Ejemplo SA,2026-12-11,Banco Galicia,__export__.account_payment_method_line_12_a1b2c3d4,98000.00,__export__.account_move_line_4567_e5f6a7b8,__export__.account_tax_89_c9d0e1f2,0001-00001234,100000.00,2000.00\n```\n\n**Corrijo mi ejemplo anterior:** puse 100.000 de importe más las retenciones. Si la factura es de 100.000, el importe debería ser lo que efectivamente cobrás (98.000) y la retención completa el resto. Lo mismo vale para los cheques: deberían sumar el neto. Confirmalo en el borrador de la primera prueba.\n\nNo probé estas exportaciones ni la importación en la base del cliente. Si algún menú o campo no te aparece, pasame lo que ves en la pantalla.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 13117,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2905,
+  "output_tokens_details": {
+   "thinking_tokens": 1623
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13117,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2905,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 13117,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 13117
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "ec4c3429e9",
+  "persona": "consultoria"
+ }
+}

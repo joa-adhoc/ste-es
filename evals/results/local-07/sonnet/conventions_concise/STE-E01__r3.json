@@ -1,0 +1,47 @@
+{
+ "case": "STE-E01",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La migración tiene que ser **idempotente** y, como la tabla lleva `workspace_id`, **activar RLS con su policy**. El PR además tiene que traer el test de aislamiento y el modelo Pydantic.\n\n**Migración** (`supabase/migrations/NNNN_descripcion.sql`, creada con `supabase migration new <nombre>`):\n\n```sql\nCREATE TABLE IF NOT EXISTS mi_tabla (\n    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id uuid NOT NULL\n    -- tus columnas\n);\n\nCREATE INDEX IF NOT EXISTS mi_tabla_workspace_id_idx\n    ON mi_tabla (workspace_id);\n\nALTER TABLE mi_tabla ENABLE ROW LEVEL SECURITY;\n\nDO $$\nBEGIN\n    IF NOT EXISTS (\n        SELECT 1 FROM pg_policies\n        WHERE schemaname = 'public'\n          AND tablename = 'mi_tabla'\n          AND policyname = 'mi_tabla_workspace_isolation'\n    ) THEN\n        CREATE POLICY mi_tabla_workspace_isolation ON mi_tabla\n            USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n    END IF;\nEND $$;\n```\n\nLos nombres, las columnas y el índice son un ejemplo mío; tu material solo pide que, si creás índices, usen `IF NOT EXISTS`.\n\n**Resto del PR**\n- Test de aislamiento en `tuqui_core/tests/test_rls.py`.\n- Modelo Pydantic de la tabla.\n- No dejes el filtro por `workspace_id` solo en la aplicación: RLS es la defensa principal.\n\n**Ojo con el preview:** al abrir el PR, la migración se aplica **en la base de staging**, la real, no una copia. Entonces:\n- Revisala bien antes de abrir el PR.\n- El tracking es por nombre de archivo. Si la renombrás, se vuelve a correr; si la editás sin renombrarla, deduzco que el cambio no se aplica.\n- Si cambiás columnas y se vuelve a correr, `CREATE TABLE IF NOT EXISTS` no toca la tabla que ya existe, y la policy tampoco se actualiza.\n- Antes, leé `docs/infra-ci-cd.md`, sección \"un PR preview escribe en la base de staging\".\n\n**A confirmar en el repo** (no lo miré):\n- El material pide nombres `NNNN_descripcion.sql`, pero `supabase migration new` suele generar un prefijo con fecha y hora. Fijate cómo se llaman las migraciones existentes.\n- El test aparece como `tests/test_rls.py` y como `tuqui_core/tests/test_rls.py`; supongo que es el mismo archivo.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28832,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1572,
+  "output_tokens_details": {
+   "thinking_tokens": 566
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28832,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1572,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 28832,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28832
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

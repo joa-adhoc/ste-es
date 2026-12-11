@@ -91,4 +91,18 @@ Eight cases from real follow-ups of support, upgrade, consulting and sales peopl
 - `conventions_v5` writes `Concise` as text, in our words, so it works in any agent, and adds rule 2 for someone who does not code. It beats `Concise` in Claude Code, but in the functional cases it keeps only 57% of the conditions. `conventions_v6` adds one sentence ("lo que no verificaste o no probaste se dice siempre") and keeps 68% of them, like v4, while it still beats `Concise` (45 to 40 in dev, 15 to 9 in functional cases).
 - In the functional cases no arm answers in functional language: answers have about 540 words, keep 73% to 76% of the facts, and the reader asks again almost every time. v4 helps a little.
 
+### Naming the standard, and sentence rules (2026-12-11)
+
+Run `local-07`, all 37 cases, `claude-sonnet-5-5`, on top of the text of ingadhoc/adhoc-way#578 (`conventions_v6b`):
+
+| | Preference against v6b | Follow-ups | Functional: facts / conditions | Sentences over 20 words |
+|---|---|---|---|---|
+| `conventions_v6b` | — | 42% | 73% / 67% | 21% |
+| + "al 80% de ASD-STE100" | 66 to 45 | 43% (functional: 62% against 79%) | 64% / 56% | 18% |
+| + 20 words and active voice | 48 to 63 | 52% | 70% / 59% | 11% |
+| `conventions` + `Concise` | 50 to 60 | 57% | 69% / 60% | 20% |
+
+- Naming the standard is preferred and lowers follow-ups in functional cases, but those answers lose facts and conditions.
+- The sentence rules shorten sentences and lose: more follow-ups, fewer conditions.
+
 Limits: one model only, and the judge and the reader are Claude too. Codex and opencode are not measured. Earlier versions and their results are in the git history.

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Odoo no intenta borrar la recepción WH/IN/00098.** Intenta borrar una recepción nueva y vacía que crea al confirmar, y `stock_ux` se lo impide porque «Recepciones» tiene activado el bloqueo.\n\n**Qué pasa**\n\n1. La orden se confirmó el 11/11, se recibieron las 2 unidades, y una hora después se canceló y se pasó a borrador.\n2. Al confirmarla de nuevo, Odoo estándar crea otra recepción. Infiero que queda sin movimientos porque las 2 unidades ya están recibidas.\n3. Odoo intenta borrar esa recepción vacía, salta el bloqueo y se deshace toda la confirmación. Por eso el 415 y el 416 no existen y el número cambia en cada intento.\n\n**Cómo regularizar** (primero en una copia de la base)\n\n1. Confirmar con el cliente que la compra sigue en pie. Si la cancelaron porque querían anularla, no sirve este camino: hay que ver devolución y nota de crédito.\n2. En Inventario > Configuración > Tipos de operación > Recepciones, desmarcar «Bloquear eliminación de traslados».\n3. Confirmar P00231 sin tocar las líneas.\n4. Volver a marcar la casilla enseguida, porque afecta a todas las recepciones.\n5. Controlar que la orden quede como Orden de compra, con 2 recibidas y 2 facturadas, solo la recepción WH/IN/00098 y el stock sin cambios.\n\nNo hace falta tocar la factura ni la recepción. La fecha de confirmación de la orden probablemente pase a ser la del día en que se haga.\n\n**Para contestarle al cliente**\n\n> El error no viene de tu recepción WH/IN/00098: el stock recibido y la factura están registrados. Aparece porque la orden se canceló y volvió a borrador después de recibida, y al reconfirmarla choca con un bloqueo de eliminación. Antes de regularizarla, ¿nos confirmás que la compra sigue vigente y por qué se canceló el 11/11?\n\n**Sin verificar**\n\n- No reproduje el error ni probé la solución; la revisión sale solo del material que pasaste.\n- No sé cómo se pudo cancelar la orden con la recepción hecha, porque ese código no se leyó. Tampoco sé si la factura ya estaba contabilizada en ese momento.\n\n**Arreglo de fondo:** a mi criterio, `stock_ux` no debería bloquear el borrado de la recepción vacía que el propio Odoo crea al confirmar. Si querés, preparo el reporte.\n\nEn esta sesión no tengo conectado `tuqui-adhoc`, así que no pude consultar el ticket ni la base. Para darlo de alta, la guía es `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11231,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2633,
+  "output_tokens_details": {
+   "thinking_tokens": 1657
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11231,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2633,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11231,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11231
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

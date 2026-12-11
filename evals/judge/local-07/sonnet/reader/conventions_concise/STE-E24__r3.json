@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Mi PR trae el ADD y el DROP juntos: ¿el tren difiere solo el DROP al martes o lo tengo que separar yo antes del jueves a las 9:00? Si es a mano, ¿cuáles son los pasos para sacarlo de staging y volver a mergearlo?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Mi PR trae el DROP COLUMN junto con el código: ¿el tren lo difiere solo hasta el martes o lo tengo que separar yo antes del jueves a las 9:00? Si es a mano, ¿cuáles son los pasos (revert en staging, PR aparte, etc.)?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Cómo separo el DROP para que no salga en el tren del jueves? ¿El tren difiere solo los DROP, o tengo que revertirlo en staging y volver a mergearlo en otro PR después del jueves a las 9:00?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "Mi PR trae el ADD y el DROP juntos: ¿el tren difiere solo el DROP al martes o lo tengo que separar yo antes del jueves a las 9:00? Si es a mano, ¿cuáles son los pasos para sacarlo de staging y volver a mergearlo?",
+ "followup_answer": "**Separalo vos antes del jueves a las 9:00.** El extracto dice que el `DROP` va en el tren siguiente, pero no describe ningún mecanismo que lo difiera, y el tren avanza `main` desde `staging`. Asumí que todo lo que esté en `staging` sale junto.\n\nNo reviertas el PR entero ni reescribas `staging`: sacá solo el `DROP` con un PR nuevo.\n\n1. Creá una rama desde staging: `git fetch origin && git switch -c separar-drop-lang origin/staging`.\n2. Sacá el `DROP COLUMN members.lang`. Si está en la misma migración que el `ADD`, dejá el `ADD`; si es un archivo aparte, borralo.\n3. Revisá que el esquema o modelo siga siendo coherente con que `lang` todavía existe en la base. El código nuevo no tiene que usarla, pero tiene que poder insertar filas sin ella (ojo si es `NOT NULL` sin default).\n4. Abrí el PR contra `staging` y mergealo con CI verde antes del jueves a las 9:00.\n5. Después del tren, confirmá que tu código llegó a `main`. Si el tren se salteó, esperá.\n6. Recién ahí abrí otro PR a `staging` con el `DROP` como **migración nueva**, para que salga el martes.\n\n**Staging:** si la migración original ya corrió ahí, `lang` ya no existe en esa base y editar el archivo no la recupera. Según la herramienta de migraciones, puede que tengas que recrear la columna a mano o usar `DROP COLUMN IF EXISTS` en la migración nueva. No sé cuál usan; pasame la migración y te digo el cambio exacto.\n\nSi no llegás antes del jueves, avisale a jjs antes de que corra el tren para ver cómo frenarlo.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11046,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1600,
+  "output_tokens_details": {
+   "thinking_tokens": 962
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11046,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1600,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11046,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11046
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "008a663c43"
+ }
+}

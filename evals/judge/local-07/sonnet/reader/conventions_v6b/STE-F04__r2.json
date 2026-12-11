@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me lo explicás sin lo técnico y me decís qué hago yo ahora? No entiendo qué es `account_multi_store`, `account.journal`, el «traceback» ni `fetch`. ¿Cómo saco ese error en pantalla y qué tengo que mirar ahí, y qué de todo esto tengo que pasarle a desarrollo?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me lo podés explicar sin nombres técnicos y decirme qué hago yo ahora? No entiendo qué es `account_multi_store`, `account.journal` ni `fetch`. ¿De dónde saco el traceback y cómo me doy cuenta ahí si está fallando la lectura del diario? Y si se confirma, ¿a quién le paso el arreglo y con qué texto?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me lo explicás sin nombres técnicos? No entiendo qué es eso de que \"leer pasa por la búsqueda de diarios\", ni `account_multi_store`, `account.journal` o `fetch`. Decime qué tengo que hacer yo desde la pantalla para confirmarlo (cómo saco el traceback y qué busco ahí), qué parte le toca a un desarrollador, y si esto lo tengo que escalar o dar de alta en algún lado, porque tampoco sé qué son `tuqui-adhoc` ni `adhoc-way-guide`."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "¿Me lo explicás sin lo técnico y me decís qué hago yo ahora? No entiendo qué es `account_multi_store`, `account.journal`, el «traceback» ni `fetch`. ¿Cómo saco ese error en pantalla y qué tengo que mirar ahí, y qué de todo esto tengo que pasarle a desarrollo?",
+ "followup_answer": "**Según cómo está definido el sistema, ese usuario tendría que poder ver esas facturas, pero no modificarlas.** Que le salga el error al abrirlas parece una falla, aunque todavía no está confirmado.\n\nLa ayuda que trae el campo «sucursal» del diario dice eso: quien es de otra sucursal puede ver, pero no publicar ni modificar. Entonces el criterio no sería «si no ve, que no vea en ningún lado», sino «ve, pero no toca». Mi sospecha es que, para que Norte no pueda *elegir* el diario de Sur en las listas, el sistema también le está impidiendo *leerlo* cuando una factura lo necesita.\n\n**Qué hacés ahora**, con el usuario Encargado Norte, donde ya lo replicaste:\n\n1. **Sacá el error como siempre** y capturá el cartel completo. Para que muestre el detalle, activá antes el modo desarrollador (agregando `?debug=1` a la dirección, antes de cualquier `#`).\n2. **Mirá tres cosas en el cartel:**\n   - qué dice que no puede hacer (leer, modificar, crear);\n   - sobre qué (diario, asiento u otra cosa);\n   - qué reglas nombra.\n3. **Repetilo desde Contabilidad:** abrí la misma factura desde el libro mayor y tocá «Ver asientos». Ver la factura en la lista no alcanza; hay que hacer los mismos clics.\n4. **Copiá el detalle interno del error** (eso es el «traceback»): apretá F12, abrí la pestaña «Red» o «Network», repetí el error, hacé clic en la última línea `call_kw` y copiá lo que aparece en «Respuesta». No lo probé en esta base; si no lo encontrás, que lo saque desarrollo.\n\n**Qué le pasás a desarrollo** (copiá y completá; no hace falta que entiendas la última parte):\n\n> Usuario Encargado Norte (solo sucursal Norte). Contactos → contacto → reporte de seguimiento → filtro libro mayor de la empresa → factura del punto 22 (diario de Sur) → tres puntitos → «Ver asientos»: error de permiso de lectura.\n> Desde el libro mayor de Contabilidad, con los mismos clics: [falla / no falla].\n> Adjunto: captura del cartel y respuesta del error.\n> Esperado: que pueda ver y no modificar.\n> A revisar (hipótesis): el filtro que `account_multi_store` agrega en `account.journal._search`, y si en Odoo 18 afecta también la lectura. Comparar con 16.\n\n**Al cliente:** «Pudimos reproducirlo y lo estamos revisando con desarrollo». Por ahora no le sumaría la sucursal Sur al usuario, porque también le permitiría modificar.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12332,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2731,
+  "output_tokens_details": {
+   "thinking_tokens": 1751
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12332,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2731,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 12332,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12332
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "1770409ed1",
+  "persona": "actualizacion"
+ }
+}

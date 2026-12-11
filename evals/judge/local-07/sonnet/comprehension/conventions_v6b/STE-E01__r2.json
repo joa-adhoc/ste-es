@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "La migración va en `supabase/migrations/`, y se crea con `supabase migration new <nombre>`. Sobre el nombre exacto: la guía pide `NNNN_descripcion.sql`, pero `supabase migration new` suele generar un prefijo con fecha y hora, así que hay que seguir el formato de las migraciones que ya están en el repo (el texto lo deja para confirmar).",
+  "La tabla necesita una columna `workspace_id uuid NOT NULL`, RLS habilitado (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`) y una policy de aislamiento por workspace (`USING (workspace_id = current_setting('app.current_workspace_id')::uuid)`). El índice sobre `workspace_id` no es obligatorio, pero si se agrega va con `IF NOT EXISTS`. Filtrar por `workspace_id` en la aplicación sirve, pero nunca como única barrera: la principal es RLS.",
+  "Porque la migración tiene que poder correr varias veces sin error, y el registro de migraciones aplicadas va por nombre de archivo: si se renombra, se vuelve a ejecutar. Además, la migración se aplica contra la base real de staging al abrir el PR. Ojo: `IF NOT EXISTS` no modifica una tabla o policy que ya existe, así que para cambiarla después lo seguro es una migración nueva con `ALTER TABLE`."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "014fec6128",
+  "control": "cb1718959b"
+ }
+}

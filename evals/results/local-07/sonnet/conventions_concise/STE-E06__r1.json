@@ -1,0 +1,47 @@
+{
+ "case": "STE-E06",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "La DB de tests local es compartida entre worktrees, y la rama de tu compañero le aplicó migraciones (probablemente alguna destructiva, que borra o renombra columnas). Tu código todavía las lee, y por eso salta `UndefinedColumnError` en tests que no tocaste. El `flock` de los targets no lo evita: impide corridas simultáneas, pero no aísla el esquema.\n\n**Arreglo: una base propia para tu worktree.**\n\n1. En tu worktree, copiá `tuqui_core/.env.test.local.example` a `tuqui_core/.env.test.local` (está gitignoreado).\n2. Ahí apuntá la conexión a una base con un nombre propio. Tomá el nombre de la variable del `.example`.\n3. Armala desde cero con `make migrate-reset` (unos 3 segundos). Antes confirmá que apunta a tu base nueva y no a la compartida, porque **vacía la base** a la que apunta. No verifiqué si lee `.env.test.local`, así que mirá el target en el `Makefile`. Si la base todavía no existe, puede que tengas que crearla primero.\n4. Corré de nuevo los tests que fallaban.\n\n**No uses `npx supabase db reset`:** aborta en el primer prefijo de migración repetido.\n\n**Para que no vuelva a pasar:** cada worktree con su `.env.test.local` y su base, incluido el de tu compañero. Si no, la compartida sigue mezclando esquemas para quien la use.\n\n**Opcional, correr en paralelo:** el lock solo se puede soltar con un `TEST_LOCK` distinto si tenés base **y** Redis propios. Para Redis, poné en `REDIS_URL` un índice que no sea el 0 (server de desarrollo) ni el 15 (default de los tests), ni uno que use otro worktree. Si aislás solo la base, dejá el lock como está.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11132,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 651,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11132,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 651,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11132,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11132
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

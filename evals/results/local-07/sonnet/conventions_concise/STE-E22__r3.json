@@ -1,0 +1,47 @@
+{
+ "case": "STE-E22",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Todavía no.** `git reset --hard origin/staging` te hace perder esto:\n\n- **Los cambios sin commitear** en `limits.py` y `test_limits.py`: no se recuperan con git, salvo que alguna vez les hayas hecho `git add`.\n- **Los 3 commits sin pushear** (`a1b2c3d`, `d4e5f6a`, `0718293`): salen de la rama y solo quedan rescatables por un tiempo vía `reflog`.\n\nAdemás no quedás de cero, porque `0420_mcp_limits.sql` no está trackeado y el reset normalmente lo deja ahí.\n\nGuardá todo en una rama de respaldo y después reseteá:\n\n```bash\ngit fetch origin\ngit switch -c backup/limite-mcp\ngit add tuqui_core/mcp/limits.py tuqui_core/tests/test_limits.py supabase/migrations/0420_mcp_limits.sql\ngit commit -m \"wip: backup before restart\"\ngit switch feat/limite-mcp\ngit reset --hard origin/staging\n```\n\nAsí la rama queda igual a `origin/staging`, y lo anterior queda en `backup/limite-mcp`, solo en tu máquina.\n\n- **Push:** `origin/feat/limite-mcp` conserva lo que ya habías subido. Si no está contenido en `staging`, el próximo push va a necesitar `--force-with-lease`. Si hay un PR abierto que ya revisó una persona, no reescribas la rama: usá una nueva con `git switch --no-track -c feat/limite-mcp-v2 origin/staging`.\n- **Migración:** si ya aplicaste `0420` a alguna base, sacar el archivo no la revierte.\n\nSi en realidad querés tirar todo sin respaldo, decímelo y te paso los comandos.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10358,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1485,
+  "output_tokens_details": {
+   "thinking_tokens": 869
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10358,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1485,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10358,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10358
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

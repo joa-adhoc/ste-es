@@ -15,7 +15,7 @@ CASES = HERE / "cases.yml"
 RESULTS = HERE / "results"
 JUDGE = HERE / "judge"
 
-ARM_ORDER = ["baseline", "ste_es", "ste_es_v3", "concise", "conventions", "conventions_v3", "conventions_concise", "conventions_v4", "conventions_v5", "conventions_v6"]
+ARM_ORDER = ["baseline", "ste_es", "ste_es_v3", "concise", "conventions", "conventions_v3", "conventions_concise", "conventions_v4", "conventions_v5", "conventions_v6", "conventions_v6b", "conventions_v6b_ste", "conventions_v6b_rules"]
 
 # Flags that keep the user's setup out of the run: no user/local settings
 # (hooks, plugins), no CLAUDE.md outside the empty cwd, no MCP servers, no

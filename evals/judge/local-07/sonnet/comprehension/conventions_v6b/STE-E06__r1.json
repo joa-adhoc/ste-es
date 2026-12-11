@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Porque los dos worktrees usan la misma base de tests local. El conftest aplica las migraciones de cada rama sobre ella, y una migración de la rama del compañero seguramente borró o renombró una columna que tu código todavía lee.",
+  "Tal como está, no lo evita: el lock de `make test` solo impide que las corridas sean simultáneas, pero no separa el esquema. Las migraciones de la otra rama siguen afectando la base compartida.",
+  "Dándole a tu worktree una base propia: copiá `tuqui_core/.env.test.local.example` a `tuqui_core/.env.test.local` (gitignoreado, uno por worktree), editalo para que apunte a una base con nombre propio, y corré `make migrate-reset` y después `make test`. Antes revisá en el Makefile a qué base apunta `make migrate-reset`, porque vacía la base a la que vaya y, si es la compartida, borra los datos de tu compañero. No uses `npx supabase db reset`, que aborta por prefijos de migración repetidos. Hacelo en cada worktree nuevo antes de la primera corrida."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "6c42375f2a",
+  "control": "d71584ce60"
+ }
+}

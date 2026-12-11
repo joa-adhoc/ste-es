@@ -1,0 +1,47 @@
+{
+ "case": "STE-E14",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Los insights salen de un armado de contexto seguido de tres etapas: se proponen hipótesis, se investigan y se redactan como máximo 2 teasers, que pasan por filtros antes de guardarse. Esto sale solo del material que pegaste; no lo contrasté con el código.\n\n**0. Context Assembler: junta el contexto**\nCorre 6 consultas en paralelo con los permisos (RLS) del usuario:\n- perfil de la empresa y perfil del usuario\n- memoria compartida y memoria personal\n- título y último mensaje de las conversaciones de los últimos 7 días\n- datos ya mostrados en los últimos 14 días, para no repetirlos\n\n**Entrega al Planner:** un markdown de unos 2 a 4K tokens.\n\n**1. Planner: decide qué vale la pena mirar**\nUn modelo (Gemini Flash en el diagrama, configurable) lee ese contexto y propone hipótesis. Puede no proponer ninguna.\n\n**Entrega al Investigator:** 0 o más hipótesis, cada una con un registro (`dato`, `alerta`, etc.).\n\n**2. Investigator: verifica cada hipótesis**\nUn agente con herramientas de solo lectura investiga hasta 3 hipótesis a la vez. El registro define cuánto puede gastar:\n\n| Registro | Iteraciones | Llamadas a herramientas | Razonamiento |\n|---|---|---|---|\n| `dato`, `celebracion` | 4 | 6 | minimal |\n| `observacion` | 8 | 15 | low |\n| `alerta`, `analisis` | 12 | 25 | medium |\n\nAdemás, cada hipótesis tiene un tiempo máximo de `(watchdog_sec - 30) / cantidad de hipótesis`.\n\n**Entrega al Synthesizer:** los hallazgos (`InvestigationFindings`).\n\n**3. Synthesizer y filtros: redacta y descarta**\nRedacta los teasers y los pasa en orden por tres filtros:\n1. **Regex:** rechaza textos sospechosos o con marcadores sin completar (`\"cliente A\"`, `\"seguramente\"`, `\"[nombre]\"`).\n2. **Coincidencia de texto:** cada entidad y cada número tiene que aparecer en los resúmenes del Investigator (`partial_ratio >= 75`).\n3. **Juez LLM:** responde si el teaser está fundamentado. Si falla por infraestructura, el teaser pasa igual.\n\n**Salida:** de 0 a 2 teasers, que se guardan en la tabla `insights`.\n\n**Cuándo no se muestra nada**\n- El Planner no propone hipótesis. Es un silencio válido y queda el motivo en `silence_reason`.\n- El Synthesizer no genera ningún teaser (el rango arranca en 0).\n- Los filtros rechazan todos. Queda `debug_note=\"synth_all_rejected: ...\"`.\n\nEl material no dice qué pasa si falla el Planner o el Synthesizer, si una investigación se queda sin tiempo o llega al tope, o si no encuentra nada. Tampoco dice qué dispara la corrida diaria.\n\n**Un límite de los filtros:** el segundo compara contra el resumen del Investigator, no contra los datos originales. Si el resumen trae un número equivocado, ese filtro lo deja pasar.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11392,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1664,
+  "output_tokens_details": {
+   "thinking_tokens": 511
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11392,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1664,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11392,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11392
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

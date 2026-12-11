@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "El front solo inicia la conexión y muestra el resultado; el backend maneja el `state` y los tokens. Si después del intercambio contestan algunas habilidades pero no todas, **el usuario queda conectado** y ve un aviso de conexión parcial.\n\n**Antes de conectar:** un admin registra el server con `auth_type=oauth_per_user`, `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`.\n\n**Flujo**\n\n1. **Usuario → front:** entra a `/connectors` y hace clic en **Connect**.\n2. **Front → backend:** llama a `GET /api/mcp-oauth/{server_id}/start`.\n3. **Backend → front:** devuelve la `authorize_url` con:\n   - Un `state` protegido con AES-GCM, válido por 10 minutos. Lleva `server_id`, `user_id`, `issued_at` y `nonce`, y según el caso `code_verifier` (PKCE) y `scope_profile`.\n   - `access_type=offline` y `prompt=consent`, para que Google emita un refresh token también al reconectar. Los otros providers los ignoran.\n4. **Front → provider:** redirige el navegador, y ahí el usuario autoriza.\n5. **Provider → backend:** redirige a `/api/mcp-oauth/callback?code=...&state=...`.\n6. **Backend ↔ provider:** valida el `state`, cambia el `code` por tokens en `token_url` y los guarda encriptados en `user_mcp_oauth_tokens`.\n7. **Backend:** prueba en paralelo todas las habilidades habilitadas.\n8. **Backend → front:** redirige a `/w/{slug}/settings/connectors?connected={server_id}`. Si el dueño es una cuenta de servicio, va a `/w/{slug}/settings/members/{member_id}?connected=...`.\n\n**Si fallan habilidades**\n\n| Resultado de la prueba | Token | Qué ve el usuario |\n|---|---|---|\n| Algunas no contestan | Se conserva | `connect_warning=<habilidades>`: banner de conexión parcial |\n| No contesta ninguna | Se borra | `connect_error=<motivo>`: banner de error en la card |\n\nLa conexión parcial se mantiene porque desconectar por una habilidad rota le quitaría al usuario las que sí andan.\n\n**Después de conectar**\n\n- **Refresh:** `refresh_if_expired` corre al armar los toolsets, si al token le quedan menos de 60 s. Según el material, el disparador es ese armado y no un proceso periódico.\n- **`resource` (RFC 8707):** si el discovery guardó la URI canónica del server, se manda al autorizar, al intercambiar y al refrescar. Si no está guardada no se manda, porque un valor adivinado puede ser rechazado.\n\nTodo esto sale del material que pegaste; no lo contrasté con el código. El material no dice qué pasa si falla la validación del `state`, el intercambio o el refresh, ni si una habilidad que no contestó se vuelve a probar sola.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11407,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1825,
+  "output_tokens_details": {
+   "thinking_tokens": 767
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11407,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1825,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11407,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11407
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

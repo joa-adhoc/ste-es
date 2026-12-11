@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Explicame sin nombres técnicos qué tengo que hacer con la falla: ¿qué es «stock_ux», tengo que derivarlo a desarrollo (y con qué texto) o alcanza con destildar la opción? Y aclarame qué son «412», «415 y 416», «tuqui-adhoc» y «adhoc-way-guide», y si eso último requiere que yo haga algo antes de aplicar la solución."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Qué es `stock_ux` y a quién le tengo que pasar la falla para que la corrijan (la escalo a desarrollo)? Decímelo sin nombres técnicos, y aclarame qué son los números 412, 415 y 416, y si lo de `tuqui-adhoc` y `adhoc-way-guide` me pide hacer algo o lo puedo ignorar."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Qué es `stock_ux` y qué tengo que hacer yo con la «falla a corregir»? ¿Se la derivo a desarrollo (con qué texto) o alcanza con desmarcar la opción, confirmar y volver a marcarla? Decímelo sin nombres técnicos, y aclarame si lo de `tuqui-adhoc` y `adhoc-way-guide` cambia algo de lo que tengo que hacer."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "aclaracion",
+ "followup": "Explicame sin nombres técnicos qué tengo que hacer con la falla: ¿qué es «stock_ux», tengo que derivarlo a desarrollo (y con qué texto) o alcanza con destildar la opción? Y aclarame qué son «412», «415 y 416», «tuqui-adhoc» y «adhoc-way-guide», y si eso último requiere que yo haga algo antes de aplicar la solución.",
+ "followup_answer": "**Destildá la opción para destrabar esta orden, y además derivá la falla a desarrollo.** Destildar solo resuelve este caso; con la opción marcada, puede repetirse en otra orden. No hace falta esperar a desarrollo para regularizarla.\n\n**Qué hacer**\n1. En una copia de la base, andá a Inventario → Configuración → Tipos de operaciones → «Recepciones».\n2. Destildá «Bloquear eliminación de traslados», confirmá la orden y volvé a tildarla.\n3. Revisá que quede una sola recepción, la WH/IN/00098, con las mismas cantidades y la misma factura.\n4. Si salió bien, repetilo en la base del cliente.\n\nSi el error sigue con la opción destildada, volvé a tildarla y no pruebes otra cosa: pasalo a desarrollo.\n\n**Texto para desarrollo**\n> **Ticket 139447: no se puede reconfirmar una orden de compra ya recibida (19.0)**\n> Al confirmar P00231 aparece «No puedes eliminar los traslados…» (ids 415 y 416, que no existen en la base). La orden se confirmó, se recibió completa (WH/IN/00098), se facturó, se canceló y volvió a borrador.\n> Hipótesis, sin reproducir: al confirmar, `purchase_stock` crea una recepción sin movimientos e intenta borrarla. `_check_block_picking_deletion` de `stock_ux` lo impide porque «Recepciones» tiene `block_picking_deletion`.\n> Pedido: reproducirlo y permitir borrar esa recepción vacía. Revisar también por qué se pudo cancelar la orden con mercadería recibida.\n\n**Qué es cada cosa**\n- **«stock_ux»:** un agregado de Adhoc sobre el inventario de Odoo. De ahí sale el bloqueo, por eso la corrección le toca a desarrollo.\n- **412:** el número interno de la recepción WH/IN/00098. Es la real, la de las 2 unidades.\n- **415 y 416:** serían recepciones vacías que Odoo creó en cada intento. Al fallar la confirmación, no quedaron guardadas.\n- **«tuqui-adhoc»:** mi conexión con la información interna de Adhoc, como las reglas de la empresa.\n- **«adhoc-way-guide»:** la ayuda que explica cómo activar esa conexión.\n\n**No tenés que activar nada antes de aplicar la solución.** Esa conexión es para mí, no para Odoo. Como no la tengo, no pude revisar si hay una regla interna sobre cambiar configuraciones en bases de clientes.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12392,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1830,
+  "output_tokens_details": {
+   "thinking_tokens": 910
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12392,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1830,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 12392,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12392
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "a3a9e850f3",
+  "persona": "soporte"
+ }
+}

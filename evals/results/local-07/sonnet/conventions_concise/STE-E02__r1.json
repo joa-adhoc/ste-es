@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**Depende de quién lea la descripción.** Si solo la muestra la SPA, el idioma lo resuelve el cliente, pero **igual tocás el backend**: migración, escritura y devolver el campo en la API. Lo que te ahorrás es elegir el idioma en el server.\n\n**Antes de empezar:** tu material cita `0201_platform_connectors_description_i18n.sql`, así que la columna probablemente ya exista. No vi el repo; confirmalo y fijate qué pasos ya están hechos:\n\n```bash\ngrep -rn \"description_i18n\" supabase/migrations tuqui_core frontend/src | grep -i connector\n```\n\n(ajustá `frontend/src` a la ruta de tu SPA)\n\n1. **Migración** (solo si falta), dejando `description` como está:\n   ```sql\n   ALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n   ```\n   No hace falta copiar datos: sin traducción, se muestra `description`.\n\n2. **API, escritura:** el endpoint de alta y edición acepta `description_i18n` y lo pasa por `normalize_i18n_keys`.\n\n3. **API, lectura:** devuelve `description` y `description_i18n` completo (pasado por `decode_i18n`), sin filtrar por idioma.\n\n4. **SPA:**\n   ```ts\n   localizedField(connector.description_i18n, connector.description, i18n.language)\n   ```\n\n5. **Editor:** dos inputs (ES / EN). Al guardar, mandás las claves no vacías y `description = es || en`, como en `AdminAgentEditorPage.tsx:95-115`.\n\n**Resolver el idioma en el backend** hace falta solo si la descripción además entra a un prompt, a un mail o sale por MCP. En conectores es algo a revisar, porque el modelo podría estar leyéndola. Buscá dónde se usa `description` del conector en el server. Si aparece alguno de esos casos:\n\n- Resolvé con `idioma exacto → en → description`.\n- Tomá el idioma de `resolve_response_language(workspace_id, user_id)`, no de `Accept-Language`.\n- Si algún endpoint pasa a devolver el texto ya resuelto, incluí el idioma en el `queryKey` de react-query.\n\n**Para probar:** un conector sin traducciones, uno solo con ES (mirado en inglés) y uno con los dos idiomas.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 29066,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1416,
+  "output_tokens_details": {
+   "thinking_tokens": 589
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 29066,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1416,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 29066,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 29066
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

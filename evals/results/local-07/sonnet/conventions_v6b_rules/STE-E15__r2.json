@@ -1,0 +1,47 @@
+{
+ "case": "STE-E15",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Al conectar, Tuqui valida las credenciales contra Odoo, las guarda en el **workspace** y, solo si corresponde, vincula a quien conecta con un usuario de Odoo. El rol `owner` no cambia. Todo esto sale del diagrama de la spec `0093` que pegaste; no lo verifiqué contra el código.\n\n## Recorrido de `connect_odoo`\n\nEl pedido es `POST /workspaces/{slug}/odoo`, y lo puede hacer un owner o un admin.\n\n1. **Autentica** en Odoo con `url`, `db`, `login` y `api_key`, y obtiene `admin_uid`.\n2. **Exige administrador de sistema** (`base.group_system`). Si no lo es, lanza `ValueError`.\n3. **Detecta la versión.** Si falla o es menor a la mínima soportada, lanza `ValueError`.\n4. **Resuelve el modo de vinculación** (ver abajo).\n5. **Guarda en `workspaces`** URL, base, login, uid, API key y versión. Si otro workspace ya tiene el mismo `database.uuid`, responde `409 Conflict`.\n6. **Si cambió la URL**, limpia las identidades de los miembros.\n7. **En modo `auto` o `manual`**, guarda `odoo_user_id` en tu miembro y lanza `sync_user_api_key` en segundo plano.\n8. **Responde** con el workspace, `link_status`, `linked_odoo_user_id`, `members_invalidated` y `warning`.\n\n## A qué usuario de Odoo te vincula\n\n| Modo | Cuándo aplica | Resultado |\n|---|---|---|\n| `auto` | Por defecto, si tu email de Tuqui es igual al `odoo_login` | Te vincula con `admin_uid` |\n| `manual` | El frontend manda `link_current_user_to_odoo='manual'` y `link_odoo_user_id` | Verifica que ese usuario exista y te vincula con él |\n| `none` | Por defecto, si los emails no coinciden | No guarda ninguna vinculación |\n\nLas credenciales del workspace y tu identidad son cosas separadas. Podés conectar con un usuario técnico y quedar sin vinculación, o vinculado a otro usuario.\n\n## Si cambia la URL\n\n- Borra `odoo_user_id` y `odoo_api_key` de **todos** los miembros, incluido el owner, porque pueden apuntar a otra instancia.\n- Después vuelve a vincular **solo a quien conecta**, y solo en modo `auto` o `manual`.\n- `members_invalidated` informa cuántos quedaron afectados, y `warning` trae el mensaje para la pantalla.\n- El diagrama no muestra cómo recuperan su vinculación los demás miembros.\n\n## Puntos que conviene revisar en el código\n\nSon inferencias mías a partir del diagrama:\n\n- **Cambio de base con la misma URL:** la limpieza depende solo de `url_changed`. Si es literal, quedarían identidades de la base anterior.\n- **`none` sin cambio de URL:** el paso 7 no corre, así que una vinculación previa seguiría ahí.\n- **`database.uuid`:** el diagrama no muestra dónde se lee ni se guarda, aunque el `409` depende de él.\n- **Sincronización de la API key:** corre en segundo plano, así que la respuesta no informaría si falla.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11491,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2088,
+  "output_tokens_details": {
+   "thinking_tokens": 914
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11491,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2088,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11491,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11491
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}
