@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El usuario conecta con un authorization code flow: el front solo pide la URL y redirige, el backend firma el `state`, intercambia el código y guarda los tokens, y el provider autentica y emite. Si después del intercambio algunas habilidades no contestan, queda conectado con una advertencia; solo si no contesta ninguna se borra el token. Esto sale del material que pegaste; no lo contrasté con el código.\n\n**Alta (una vez, admin):** registra el server con `auth_type=oauth_per_user`, `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`.\n\n| Paso | Front | Backend | Provider |\n|---|---|---|---|\n| 1. Inicio | El usuario entra a `/connectors`, clickea **Connect** y se llama a `GET /api/mcp-oauth/{server_id}/start` | Devuelve `authorize_url` con el `state` firmado | — |\n| 2. Autorización | Redirige al provider | — | El usuario se autentica y da consentimiento |\n| 3. Vuelta | El navegador sigue el redirect | Recibe `GET /api/mcp-oauth/callback?code&state` | Redirige con `code` y `state` |\n| 4. Intercambio | — | Valida el `state`, cambia el `code` por tokens y los guarda encriptados en `user_mcp_oauth_tokens` | Responde en `token_url` |\n| 5. Prueba de humo | — | Introspecta en paralelo todas las habilidades habilitadas | El server MCP contesta o no |\n| 6. Resultado | Muestra la conexión o el banner | Redirige al SPA | — |\n\n**Detalles de cada pieza**\n\n- **`state`:** va cifrado con AES-GCM y dura 10 minutos. Lleva `server_id`, `user_id`, `issued_at` y `nonce`, y opcionalmente `code_verifier` (PKCE) y `scope_profile` (platform connectors). Así el callback sabe de quién y de qué server es la respuesta.\n- **Refresh token:** la URL incluye `access_type=offline` y `prompt=consent`. Google necesita los dos para emitirlo, también al reconectar; otros providers ignoran los parámetros que no conocen.\n- **`resource` (RFC 8707):** se manda al autorizar, al intercambiar y al refrescar, solo si el discovery lo guardó. Los conectores viejos funcionan sin él, y un valor adivinado haría que el authorization server rechace el pedido.\n- **Destino final:** `/w/{slug}/settings/connectors?connected={server_id}`. Si el dueño es una cuenta de servicio, va a `/w/{slug}/settings/members/{member_id}?connected=...`.\n- **Después:** al construir los toolsets, `refresh_if_expired` renueva el token si le quedan menos de 60 segundos.\n\n**Si fallan habilidades en la prueba de humo**\n\n| Resultado | Token | Redirect | Qué ve el usuario |\n|---|---|---|---|\n| Contestan todas | Se guarda | `connected` | Conectado |\n| Contestan algunas | Se guarda | `connect_warning=<habilidades>` | Banner de conexión parcial; usa las que andan |\n| No contesta ninguna | Se borra | `connect_error=<motivo>` | Banner de error en la card |\n\nLa conexión parcial es deliberada: desconectar por una habilidad rota le quitaría también las que sí puede usar.\n\nEl material no dice si las habilidades que fallaron se vuelven a probar más adelante, cuánto espera la prueba a cada una, ni qué pasa si falla un refresh. Para saberlo hay que mirar el callback y `refresh_if_expired`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11228,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1283,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11228,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1283,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11228,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11228
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E19",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El test falló porque `scheduled_runs` quedó con la política del borrador, que deja ver todo: **el workspace B ve filas del workspace A**.\n\n1. `0398_scheduled_runs_draft.sql` crea `scheduled_runs_ws` con `USING (true)`, o sea, sin filtro.\n2. `0412_scheduled_runs.sql` quiere crear la política correcta con el mismo nombre. Como ese nombre ya existe, la saltea (es el `WARNING` del log).\n\n**Qué hacer:** agregá una migración nueva, con el próximo número libre. No edites `0398` ni `0412`, porque las ya aplicadas no vuelven a correr.\n\n```sql\n-- NNNN_scheduled_runs_fix_policy.sql\nDROP POLICY IF EXISTS scheduled_runs_ws ON scheduled_runs;\nCREATE POLICY scheduled_runs_ws ON scheduled_runs\n  USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n```\n\nDespués corré de nuevo `pytest tuqui_core/tests/test_rls.py -q`. No probé la migración.\n\n**Revisá también producción y los demás entornos compartidos.** Si ahí corrió `0398`, es probable que un workspace pueda ver, modificar y borrar filas de otro. No lo verifiqué; se confirma con esta consulta en cada base:\n\n```sql\nSELECT policyname, permissive, qual, with_check FROM pg_policies WHERE tablename = 'scheduled_runs';\n```\n\nSi `qual` dice `true`, esa base está expuesta y conviene publicar el arreglo con urgencia. Si aparece otra política permisiva, revisala también: Postgres las suma con `OR`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10892,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1141,
+  "output_tokens_details": {
+   "thinking_tokens": 535
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10892,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1141,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10892,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10892
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E10",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**En tu primer caso se ejecuta sin preguntar: el \"allow\" del miembro le gana al \"ask\" del admin. En un agent por webhook la preferencia del miembro se ignora y vale el \"ask\".** Esto sale del material que pegaste; no lo verifiqué contra el código.\n\n**Orden de decisión**\n\n1. **`workspace_write_models`** (admin, por modelo): si no permite la operación, se bloquea ahí y no se mira nada más.\n2. **Permisos de la tool** (`evaluate_permission`), gana el primero que aplique:\n   1. `deny` del workspace: bloquea, y ninguna preferencia personal lo levanta.\n   2. Preferencia personal del miembro en ese workspace (solo en canales con identidad personal).\n   3. `allow` o `ask` del workspace.\n   4. Default: `ask` si el recurso está en `approval`, `allow` si no. En tools de conector sin declaración en el REGISTRY se usan la heurística de verbos y las annotations MCP.\n3. **Ejecución**: si quedó en `allow`, o en `ask` y se aprobó, corre `tool.execute()` y se audita en `tool_usage_log`.\n\n**Tus casos** (suponiendo que el paso 1 lo permite)\n\n| Caso | Se aplica | Resultado |\n|---|---|---|\n| Chat: admin `ask`, miembro `allow` | Preferencia del miembro (2.2) | `allow` |\n| Webhook, con esa misma configuración | Grilla del workspace (2.3) | `ask` |\n\n- **`ask` no es un piso.** Si el admin quiere que ningún miembro lo pueda saltear, con estas reglas solo le sirve `deny`, que además bloquea la tool para todos.\n- **Webhook:** el turno corre con la identidad prestada de un miembro, pero su preferencia no es política del canal. Lo mismo pasa en `exposure` y `scheduled`.\n- **No verificado:** el material no dice qué pasa con un `ask` en un webhook, donde puede no haber nadie para aprobar (si queda pendiente, se rechaza o falla). Se cierra mirando cómo maneja `ASK` el código para ese canal, o disparando el webhook en un entorno de prueba.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11144,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1117,
+  "output_tokens_details": {
+   "thinking_tokens": 341
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11144,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1117,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11144,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11144
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**El error del ticket 140512 no apunta a un bug vigente del módulo. Fue transitorio, durante la actualización de la base del 04/11:** el servidor viejo seguía atendiendo con la base ya actualizada.\n\nNo consulté la base ni los logs por mi cuenta, porque esta sesión no tiene `tuqui-adhoc` ni acceso a los logs. El análisis sale de lo que pegaste.\n\n**Qué pasó (04/11, UTC)**\n\n| Hora | Hecho |\n|---|---|\n| 15:06:29 | Arranca el pod A y carga el código. |\n| 15:07:39 – 15:08:01 | Se actualizan `account_multicompany_ux` y `stock_account_multicompany_ux`; las reglas 507 y 508 pasan a llamar a `_get_branch_stock_root_ids`. |\n| 15:08:36 – 15:08:39 | El pod A recarga el registro y el uid 31 recibe tres veces el `AttributeError`. |\n| 15:08:53 – 15:08:58 | Arranca el pod B con la imagen nueva y se apaga el A. |\n| 15:09 – 15:30 | Sin errores en el pod B. |\n\nLa causa que infiero: recargar el registro toma las reglas nuevas de la base, pero no vuelve a importar el código Python. El pod A tenía las reglas nuevas y el código anterior, sin ese método. El cron de cotizaciones que falló a las 15:08:40 muestra el mismo patrón con otro método.\n\n**Lo que no cierra**\n- El cliente informa el error a las 15:09:12, 14 segundos después del apagado del pod A, y el pod B no registra ninguno. Puede ser la hora en que se mostró o copió el cartel, o el reloj de su equipo, pero no lo verifiqué.\n- Los logs que pasaste llegan hasta las 15:30 del 04/11. Para descartar que se haya repetido, buscaría `_get_branch_stock_root_ids` desde entonces hasta hoy.\n\n**Qué haría**\n1. **Cliente:** confirmar que el stock que estaba cargando quedó bien, porque la operación que dio error no se guardó.\n2. **Cron:** revisar que \"Consolidation: bring currency rates in\" haya corrido bien después y que no falten las cotizaciones del 04/11.\n3. **Ticket:** cargar el módulo `stock_account_multicompany_ux`, asignarlo y cerrarlo una vez hechos esos dos controles.\n4. **Equipo de infraestructura:** avisar que el servidor viejo atendió pedidos con la base ya actualizada. Puede repetirse en otras actualizaciones que agreguen métodos usados por reglas o crons.\n\n**Respuesta sugerida al cliente**\n\n> Hola. El error se debió a una actualización del sistema que se estaba aplicando el 4/11 cerca de las 12:08 (hora argentina), justo mientras cargabas stock. En los registros que revisamos, hasta las 12:30 de ese día, no volvió a aparecer después del cambio de servidor. Te pedimos que revises que la carga de ese momento haya quedado completa; si falta algo, podés volver a cargarlo. Si el error se repite, avisanos con la fecha y la hora.\n\nPara que otra vez pueda consultar el ticket y la base directamente, hay que registrar el MCP `tuqui-adhoc` (`https://tuqui.com/mcp/adhoc`). No modifiqué nada en el ticket ni en la base.",
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 16431,
+  "cache_read_input_tokens": 114203,
+  "output_tokens": 4195,
+  "output_tokens_details": {
+   "thinking_tokens": 2477
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16431,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3221,
+    "cache_read_input_tokens": 33989,
+    "cache_creation_input_tokens": 278,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 278
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 5,
+ "is_error": false
+}

@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás qué es cada columna con el nombre que veo en la pantalla de Odoo, y cuáles son obligatorias y cuáles puedo borrar o dejar vacías? Por ejemplo, no sé qué son `to_pay_move_line_ids/id`, `payment_method_line_id` o `l10n_ar_withholding_line_ids/base_amount`."
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás en criollo cómo saco el `ID_APUNTE` de cada factura, paso a paso y con un ejemplo? No me queda claro qué es un «apunte», qué cuenta filtro, qué columna del exportado copio, ni cómo pongo dos facturas en el mismo recibo."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me podés pasar una tabla que diga, para cada columna de los tres archivos, cómo se llama ese campo en la pantalla de Odoo (por ejemplo `to_pay_move_line_ids/id`, `payment_method_line_id` o `l10n_latam_new_check_ids/issuer_vat`), si es obligatorio u opcional y qué valor va, con un ejemplo? Así puedo completarlos y revisar con el cliente que no falte nada."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": false,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "aclaracion",
+ "followup": "¿Me explicás qué es cada columna con el nombre que veo en la pantalla de Odoo, y cuáles son obligatorias y cuáles puedo borrar o dejar vacías? Por ejemplo, no sé qué son `to_pay_move_line_ids/id`, `payment_method_line_id` o `l10n_ar_withholding_line_ids/base_amount`.",
+ "followup_answer": "Las obligatorias del pago son seis: tipo de socio, tipo de pago, cliente o proveedor, fecha, diario y método de pago. Los nombres en pantalla los pongo de memoria y pueden diferir en tu base.\n\n**Datos del recibo o pago (los tres archivos)**\n\n| Columna | En pantalla | Qué va | ¿Se puede sacar? |\n|---|---|---|---|\n| `partner_type` | Tipo de socio (puede no verse) | `customer` (cliente) o `supplier` (proveedor) | No, obligatoria |\n| `payment_type` | Tipo de pago: Recibir / Enviar | `inbound` (cobrás) u `outbound` (pagás) | No, obligatoria |\n| `partner_id` | Cliente / Proveedor | Nombre tal como está en Odoo | No, obligatoria |\n| `date` | Fecha | `2026-12-11` | No, obligatoria |\n| `journal_id` | Diario | Caja, banco o diario de cheques | No, obligatoria |\n| `payment_method_line_id` | Método de pago | La forma de cobro o pago dentro de ese diario (efectivo, transferencia, cheque) | No, obligatoria |\n| `amount` | Importe | Lo que se cobra o paga | Sacala solo con cheques, porque se suma sola |\n| `to_pay_move_line_ids/id` | Deudas / líneas a pagar | El identificador externo del apunte de la factura (no el número de factura) | Se puede, pero Odoo podría tomar toda la deuda abierta |\n\n**Cheques (`l10n_latam_new_check_ids/...`, solapa Cheques)**\n\n| Termina en | En pantalla | ¿Se puede dejar vacía? |\n|---|---|---|\n| `name` | Número | No la dejes vacía |\n| `payment_date` | Fecha de pago | No la dejes vacía |\n| `amount` | Importe | No, y tiene que ser mayor a 0 |\n| `bank_id` | Banco | Sí, se toma del cliente |\n| `issuer_vat` | CUIT del emisor | Sí, se toma del cliente |\n\n**Retenciones (`l10n_ar_withholding_line_ids/...`, solapa Retenciones)**\n\n| Termina en | En pantalla | Qué va |\n|---|---|---|\n| `tax_id` | Impuesto | Qué retención es. Obligatoria si cargás la línea |\n| `name` | Número | El número del certificado |\n| `base_amount` | Base | El importe sobre el que se calculó la retención |\n| `amount` | Importe | Lo retenido |\n\nPor ejemplo, con una base de 100.000 y una retención del 2 %, en `base_amount` va `100000.00` y en `amount` va `2000.00`.\n\n- **Sin retenciones:** borrá las cuatro columnas. En pagos a proveedores no las incluí porque se calculan solas.\n- **Qué es obligatorio en las líneas:** de retenciones, lo confirmado es el impuesto; de cheques, que el importe sea mayor a 0. El resto de mis \"no la dejes vacía\" es recomendación.\n- **Cómo verificar los nombres:** al subir el archivo, la pantalla de importación muestra a qué campo de Odoo asigna cada columna. Revisalo ahí antes de importar.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12795,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2209,
+  "output_tokens_details": {
+   "thinking_tokens": 1059
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12795,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2209,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 12795,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12795
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "f75f7e3145",
+  "persona": "consultoria"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "¿Cómo saco el `DROP` concretamente si la migración ya corrió en staging? ¿Edito esa migración, la revierto o creo una nueva? Pasame los pasos o comandos, incluido cómo volver a agregar el `DROP` después para que se ejecute en staging y en prod."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "¿Cómo saco concretamente el DROP de staging antes del jueves a las 9:00? Si la migración ya corrió en staging, ¿borro o edito el archivo, o tengo que hacer una migración nueva que vuelva a crear `members.lang`? Pasame los pasos o comandos para este caso."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": false,
+   "type": null,
+   "followup": null
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": false,
+ "unanimous_first": true,
+ "type": "ejemplo",
+ "followup": "¿Cómo saco el `DROP` concretamente si la migración ya corrió en staging? ¿Edito esa migración, la revierto o creo una nueva? Pasame los pasos o comandos, incluido cómo volver a agregar el `DROP` después para que se ejecute en staging y en prod.",
+ "followup_answer": "**Editá la migración original para quitarle el `DROP`, y más adelante creá una migración nueva con el `DROP`.** Esto vale solo si tu cambio todavía no llegó a `main`.\n\nNo la reviertas con una migración que vuelva a crear `lang`. Prod correría las dos en el mismo tren: borraría la columna y la recrearía vacía.\n\n**0. Verificá que no haya llegado a prod**\n\n```bash\ngit fetch origin\ngit branch -r --contains <sha-de-tu-merge-en-staging>\n```\n\nSi aparece `origin/main`, no sigas: revisá si el `DROP` corrió en prod y avisale a jjs.\n\n**1. Sacá el `DROP`**\n\n```bash\ngit switch -c fix/posponer-drop-lang origin/staging\n# editá la migración: quitá solo el DROP de lang y dejá el alta de locale\ngit add <archivo-de-migración>\ngit commit -m \"[FIX] members: postpone lang column drop\"\ngit push -u origin fix/posponer-drop-lang\ngh pr create --base staging\n```\n\nStaging se queda sin `lang` y no vuelve a correr la migración editada. Prod todavía no la corrió, así que va a recibir la versión sin `DROP`.\n\n**2. Volvé a agregar el `DROP`**\n\nHacelo recién cuando el código que deja de usar `lang` ya esté desplegado en prod.\n\n```bash\ngit fetch origin\ngit switch -c chore/drop-members-lang origin/staging\n```\n\nCreá una migración **nueva**, con otro nombre o número. En PostgreSQL:\n\n```sql\nALTER TABLE members DROP COLUMN IF EXISTS lang;\n```\n\nDespués hacé commit, push y PR a `staging` como en el paso 1. En staging no hace nada, porque la columna ya no está; en prod la borra en el tren siguiente.\n\n**Antes de mergear, revisá esto**\n- **Herramienta de migraciones:** no sé cuál usan. Si valida checksums (Flyway, por ejemplo), editar una migración aplicada puede hacer fallar staging, y hay que actualizar el registro ahí. Si usa un ORM, el modelo o el estado de las migraciones también tiene que coincidir.\n- **Datos:** si la migración copia `lang` a `locale`, dejá la copia. La versión vieja puede seguir escribiendo en `lang` durante el deploy, así que quizás haga falta copiar de nuevo antes del `DROP`.\n- **Inserts:** si `lang` es `NOT NULL` sin valor por defecto, el código nuevo va a fallar al insertar mientras la columna exista en prod.\n\nSi me pasás el archivo de la migración, te digo el cambio exacto.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11318,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2439,
+  "output_tokens_details": {
+   "thinking_tokens": 1504
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11318,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2439,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11318,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11318
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "10de59edec"
+ }
+}

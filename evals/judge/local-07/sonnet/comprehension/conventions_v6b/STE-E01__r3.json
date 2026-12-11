@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "La migración va en `supabase/migrations/` y se crea con `supabase migration new <nombre>`. Sobre el nombre exacto: la guía pide `NNNN_descripcion.sql`, pero el comando suele generar un prefijo con fecha y hora, así que hay que mirar cómo se llaman las migraciones existentes y, si hace falta, renombrarla antes de abrir el PR (no renombrarla después, porque el registro es por nombre de archivo y se vuelve a aplicar).",
+  "La tabla tiene que tener RLS habilitado (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`) y una policy por workspace (`mi_tabla_workspace_isolation`) con `USING (workspace_id = current_setting('app.current_workspace_id')::uuid)`, creada de forma idempotente. Eso implica una columna `workspace_id uuid NOT NULL`. La regla pide la tabla, los índices y la policy idempotentes, más el RLS habilitado; el `id`, el `NOT NULL` y el índice por `workspace_id` son sugerencias del autor. Además, el PR necesita un test de aislamiento y un modelo Pydantic, y el filtro por workspace no debe quedar solo en la aplicación.",
+  "El texto no da una explicación explícita de por qué la idempotencia no es una formalidad. Lo que sí dice es que la migración tiene que poder correr varias veces sin error, y que el preview de un PR escribe en la base de staging, donde la migración se aplica apenas se abre el PR; también que si se renombra el archivo, el registro es por nombre y se vuelve a aplicar. Además, `IF NOT EXISTS` no actualizaría la tabla ni la policy existentes si la migración corriera de nuevo (el autor aclara que no lo verificó)."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "not_stated"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "fed2f5b930",
+  "control": "cb1718959b"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E01",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La migración tiene que ser **idempotente**, activar RLS y crear la policy por workspace. El PR suma además un test de aislamiento y un modelo Pydantic.\n\n**Ojo antes de abrir el PR:** el preview aplica tu migración **en la base de staging real**, no en una copia. Tené el SQL revisado antes de abrirlo.\n\n## 1. Crear la migración\n\n```bash\nsupabase migration new <nombre>\n```\n\nQueda en `supabase/migrations/`, y la guía pide el formato `NNNN_descripcion.sql`. El CLI de Supabase suele poner una fecha y hora como prefijo, así que compará con los archivos que ya hay.\n\n## 2. Qué lleva la migración\n\n`mi_tabla` y las columnas son de ejemplo:\n\n```sql\nCREATE TABLE IF NOT EXISTS mi_tabla (\n    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id uuid NOT NULL,\n    created_at   timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE INDEX IF NOT EXISTS mi_tabla_workspace_id_idx\n    ON mi_tabla (workspace_id);\n\nALTER TABLE mi_tabla ENABLE ROW LEVEL SECURITY;\n\nDO $$ BEGIN\n    IF NOT EXISTS (\n        SELECT 1 FROM pg_policies\n        WHERE schemaname = 'public'\n          AND tablename = 'mi_tabla'\n          AND policyname = 'mi_tabla_workspace_isolation'\n    ) THEN\n        CREATE POLICY mi_tabla_workspace_isolation ON mi_tabla\n            USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n    END IF;\nEND $$;\n```\n\n- **Obligatorio:** `IF NOT EXISTS` en tabla e índices, RLS activado y la policy dentro del bloque `DO`.\n- **Sugerencia mía:** el índice por `workspace_id`, el `NOT NULL` y las columnas `id` y `created_at`. La guía no los pide.\n\n## 3. Qué más va en el PR\n\n- **Test de aislamiento** en `tuqui_core/tests/test_rls.py`. Yo probaría que un workspace no pueda leer, modificar ni insertar filas de otro.\n- **Modelo Pydantic** de la tabla.\n- **Queries:** podés filtrar por `workspace_id` en la aplicación, pero nunca como única protección.\n\n## Después de abrir el PR\n\n- Si renombrás el archivo, la migración se vuelve a aplicar en staging.\n- Si editás el SQL sin renombrar, deduzco que no se vuelve a aplicar, porque el registro es por nombre de archivo.\n- `IF NOT EXISTS` no actualiza una tabla o policy que ya existe. Para cambiarlas necesitás sentencias explícitas, también idempotentes.\n\nAntes de abrirlo, leé la sección \"un PR preview escribe en la base de staging\" de `docs/infra-ci-cd.md`. Yo me basé solo en el texto que pegaste: no vi ese documento ni el repo, y no probé el SQL.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11186,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1900,
+  "output_tokens_details": {
+   "thinking_tokens": 777
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11186,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1900,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11186,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11186
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

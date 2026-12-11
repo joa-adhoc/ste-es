@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**El traslado que Odoo intenta borrar no es la recepción 412, sino una recepción nueva y vacía que crea al confirmar.** El bloqueo de `stock_ux` impide borrarla y falla toda la confirmación.\n\n**Qué pasa**\n1. Al confirmar, Odoo crea una recepción para la orden.\n2. Las 2 unidades ya se recibieron en WH/IN/00098, así que no quedaría nada por recibir y la nueva queda sin movimientos. Esto lo deduzco de los datos; no leí el código que genera los movimientos.\n3. Odoo intenta borrarla, y `_check_block_picking_deletion` lo rechaza porque «Recepciones» tiene `block_picking_deletion` activo.\n4. La operación se revierte. Por eso 415 y 416 no existen, y el número cambia en cada intento.\n\n**Antes de regularizar**\n\nPreguntarle al cliente por qué canceló la orden el 11/11 a las 13:26. Lo que sigue vale si la compra sigue en pie. Si querían anularla, hay que ver devolución y nota de crédito, que es otro camino.\n\n**Cómo regularizar** (probarlo primero en una copia de la base)\n1. Desactivar «Bloquear eliminación de traslados» en «Recepciones».\n2. Confirmar P00231.\n3. Volver a activarlo enseguida.\n4. Verificar:\n   - La orden queda en Orden de compra, con 2 recibidas y 2 facturadas.\n   - La única recepción sigue siendo WH/IN/00098.\n   - El stock y BILL/2026/11/0007 no cambiaron.\n\nLa fecha de confirmación va a pasar a ser la de hoy. No hay que tocar la factura, hacer una devolución ni volver a recibir.\n\n**Corrección de fondo**\n\n`stock_ux` no debería bloquear el borrado de un traslado en borrador y sin movimientos, porque es limpieza interna de Odoo. Así como está, el mismo error debería aparecer en cualquier reconfirmación sin nada pendiente de recibir, en tipos de operación con el bloqueo activo. Conviene reproducirlo y abrir el arreglo en el módulo.\n\nTrabajé solo con el material que pegaste: en esta sesión no tengo `tuqui-adhoc`, así que no consulté el ticket ni la base, y nada de esto está probado.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11090,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2476,
+  "output_tokens_details": {
+   "thinking_tokens": 1651
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11090,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2476,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11090,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11090
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

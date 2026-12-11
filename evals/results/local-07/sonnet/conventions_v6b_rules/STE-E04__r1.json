@@ -1,0 +1,47 @@
+{
+ "case": "STE-E04",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Con `replace` (el default), lo que mandás **pisa** el contenido del campo. Con `append`, se conserva lo que había y lo nuevo se agrega **abajo**.\n\nLa diferencia solo existe en campos de texto (`html` y `text`); los demás se reemplazan igual en los dos modos. Para agregar o completar una descripción, usá `append` y mandá **solo el texto nuevo**. Con `replace`, lo que había se pierde sin posibilidad de recuperarlo.\n\n**Si el `append` falla a mitad de camino**, no se revierte nada, porque escribe un registro por vez. Por ejemplo, con los registros 10, 11, 12 y 13, si falla el 12:\n\n- 10 y 11 ya quedaron escritos.\n- El error es `append_partially_applied`, con:\n  - `written_ids`: `[10, 11]`\n  - `failed_id`: `12`\n  - `pending_ids`: `[12, 13]` (incluye al que falló)\n- Reintentá **solo con `pending_ids`**. Si repetís la llamada entera, 10 y 11 quedan con el texto duplicado.\n\nSi falla en el primer registro, no se escribió nada. Recibís un error común (`invalid_values` o la excepción), y ahí sí podés reintentar la llamada entera.\n\nAdemás, `append` no escribe nada en estos casos:\n\n- **No puede leer el valor actual o el schema:** devuelve `append_precheck_failed`.\n- **Le mandás algo que no es texto a un campo de texto** (por ejemplo `false` para vaciarlo): devuelve `append_requires_text`. Para vaciar un campo, usá `replace`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11350,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 638,
+  "output_tokens_details": {
+   "thinking_tokens": 68
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11350,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 638,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11350,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11350
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

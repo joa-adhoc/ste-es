@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 1,
+ "result": "El error del ticket 140512 fue transitorio, causado por la actualización de la base mientras todavía atendía el pod con el código viejo. Con este material no hay un bug que corregir en el módulo.\n\n**Qué pasó (4/11, UTC)**\n- A las 15:08:01 la actualización de `stock_account_multicompany_ux` reescribió las reglas 507 y 508, que pasaron a llamar a `_get_branch_stock_root_ids`.\n- El pod A seguía con el código anterior: recargó el registro y evaluó las reglas nuevas sin tener el método. Ahí están los tres errores del uid 31 (15:08:37 a 15:08:38).\n- El cron que falló a las 15:08:40 muestra el mismo patrón con otro método, lo que refuerza la explicación.\n- El pod B arrancó a las 15:08:53 con la imagen nueva y el A se apagó a las 15:08:58. No hubo errores entre las 15:09 y las 15:30.\n- Hoy el método está definido e importado.\n\n**Una diferencia:** el cliente informa las 15:09:12, 34 segundos después del último error registrado, y el pod B no muestra ninguno. Supongo que es la hora en que copió o reportó el error, pero no está confirmado.\n\n**Qué haría con el ticket**\n1. Cargarle el módulo `stock_account_multicompany_ux`.\n2. Contestarle al cliente y cerrarlo si confirma. Propuesta:\n\n   > Hola. El error apareció porque justo en ese momento se estaba actualizando tu base, y duró alrededor de un minuto. Después de la actualización no volvimos a registrarlo. ¿Podés revisar que la carga de stock que estabas haciendo haya quedado guardada? Si no está, cargala de nuevo. Si el error vuelve a aparecer, avisanos con la hora.\n\n3. Avisar a quien maneja los despliegues que el pod viejo siguió atendiendo con la base ya actualizada. Esto puede repetirse en otras actualizaciones que sumen métodos usados por reglas o crons. También convendría revisar que el cron «Consolidation: bring currency rates in» haya corrido bien después; no lo verifiqué.\n\nTrabajé solo con el material que pegaste: en esta sesión no tengo acceso a `tuqui-adhoc`, así que no consulté ni modifiqué nada en Odoo.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11173,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2587,
+  "output_tokens_details": {
+   "thinking_tokens": 1762
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11173,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2587,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11173,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11173
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

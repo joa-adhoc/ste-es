@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": false,
+   "type": null,
+   "followup": null
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés contrastarlo con el código? Sobre todo, si cambio `odoo_db` y dejo la misma URL, ¿`connect_odoo` borra los `odoo_user_id` y `odoo_api_key` de los miembros, o quedan apuntando a usuarios de la base anterior?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés contrastarlo con el código de connect_odoo? Sobre todo, si cambio odoo_db sin cambiar la URL, ¿se borran los odoo_user_id y odoo_api_key de los miembros, o quedan apuntando a usuarios de la base anterior?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": false,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Podés contrastarlo con el código? Sobre todo, si cambio `odoo_db` y dejo la misma URL, ¿`connect_odoo` borra los `odoo_user_id` y `odoo_api_key` de los miembros, o quedan apuntando a usuarios de la base anterior?",
+ "followup_answer": "**No pude contrastarlo: no tengo el código, así que no está verificado qué pasa si cambiás solo `odoo_db`.** El directorio de trabajo está vacío y la búsqueda fuera de él no se ejecutó porque pedía aprobación.\n\nSegún el esquema que pegaste, **quedarían apuntando a la base anterior**: la limpieza está condicionada solo a `url_changed` y `odoo_db` no aparece en esa condición. El esquema puede estar simplificando o haber quedado viejo, y `url_changed` podría comparar también la base pese al nombre.\n\nSi es así, según el modo de quien reconecta:\n\n- **`auto` o `manual`:** se pisa su `odoo_user_id` y se lanza la sincronización de su API key.\n- **`none`:** no se ve que se toque su vínculo anterior.\n- **Resto de los miembros:** conservan `odoo_user_id` y `odoo_api_key`. En la base nueva ese id puede ser de otra persona o no existir.\n\nPara cerrarlo, pasame la ruta del repo, o corré esto desde su raíz y pegame la salida:\n\n```bash\ngrep -rnE \"url_changed|def connect_odoo\" --include='*.py' .\n```\n\nHay que mirar cómo se calcula `url_changed`: si compara solo `odoo_url`, o también `odoo_db` o el `database.uuid`. Un test que lo confirma es conectar a la base A con un segundo miembro vinculado, reconectar a la base B con la misma URL y revisar el `odoo_user_id` y la `odoo_api_key` de ese miembro.",
+ "followup_usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 13181,
+  "cache_read_input_tokens": 78999,
+  "output_tokens": 1155,
+  "output_tokens_details": {
+   "thinking_tokens": 344
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13181,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 790,
+    "cache_read_input_tokens": 30716,
+    "cache_creation_input_tokens": 310,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 310
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "3f69ed7208"
+ }
+}

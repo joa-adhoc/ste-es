@@ -1,0 +1,47 @@
+{
+ "case": "STE-E15",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Al conectar, Tuqui valida las credenciales contra Odoo, las guarda en el workspace (no en la persona) y, si corresponde, vincula a quien conecta con un `res.users`. Esto sale del material que pasaste (spec 0093); no lo contrasté con el código.\n\n## Recorrido de `connect_odoo`\n\nEntra por `POST /workspaces/{slug}/odoo`, con permiso de owner o admin.\n\n1. **Autentica** en Odoo con URL, base, login y API key, y obtiene `admin_uid`.\n2. **Exige administrador:** si ese usuario no tiene `base.group_system`, corta con `ValueError`.\n3. **Detecta la versión.** Si no puede, o es menor a la mínima soportada, `ValueError`.\n4. **Decide el modo de vínculo** (abajo).\n5. **Guarda en `workspaces`** la URL, base, login, uid, API key y versión. El rol `owner` no cambia. Si otro workspace ya tiene el mismo `database.uuid`, devuelve 409.\n6. **Si cambió la URL**, borra los vínculos de los miembros.\n7. **Si el modo es `auto` o `manual`**, guarda `odoo_user_id` en tu membresía y lanza `sync_user_api_key` en segundo plano.\n8. **Responde** con el workspace más `members_invalidated`, `warning`, `link_status` y `linked_odoo_user_id`.\n\n## A qué usuario te vincula\n\n| Modo | Cuándo | Usuario vinculado |\n|---|---|---|\n| `auto` | Por defecto si tu email de Tuqui es igual a `odoo_login` | El de las credenciales (`admin_uid`) |\n| `manual` | El frontend manda `link_current_user_to_odoo='manual'` y `link_odoo_user_id` | El que se indica, si existe en Odoo |\n| `none` | Por defecto si los emails no coinciden | Ninguno |\n\nEl vínculo es opcional: un owner puede conectar el Odoo con una cuenta técnica y no tener usuario propio ahí.\n\n## Si cambia la URL\n\nSe limpian `odoo_user_id` y `odoo_api_key` de **todos** los miembros, incluido el owner, porque esos ids pueden apuntar a otra instancia. Después se vuelve a vincular solo a quien está conectando, y solo en `auto` o `manual`. `members_invalidated` dice cuántos quedaron afectados y `warning` trae el mensaje que muestra la pantalla.\n\n## Para confirmar en el código\n\n- **Cambio de base con la misma URL:** el flujo solo mira `url_changed`. Si es literal, cambiar la base dejaría vínculos apuntando a usuarios de la base anterior.\n- **`none` sin cambio de URL:** no se escribe nada en tu membresía, así que un vínculo anterior se mantendría.\n- **`database.uuid`:** el flujo no muestra dónde se lee ni se guarda, aunque el 409 depende de eso.\n- **Sincronización de la API key:** la respuesta no la espera, así que `link_status` no indica si salió bien.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11445,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1814,
+  "output_tokens_details": {
+   "thinking_tokens": 733
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11445,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1814,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11445,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11445
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

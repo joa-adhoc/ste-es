@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**No parece un bug del módulo, sino una ventana de actualización del 04/11:** el pod A, que atendía con el código anterior, leyó de la base las reglas ya actualizadas.\n\n| UTC, 04/11 | Qué pasó |\n|---|---|\n| 15:06:29 | Arranca el pod A |\n| 15:07:39 / 15:08:01 | Se actualizan los dos módulos y se reescriben las reglas 507 y 508 |\n| 15:08:36–39 | El pod A recarga el registro y el uid 31 recibe tres `AttributeError` |\n| 15:08:40 | Falla el cron de cotizaciones, también por un método que no existe en el pod A |\n| 15:08:53 / 15:08:58 | Arranca el pod B con la imagen nueva y se apaga el A |\n| 15:09–15:30 | Sin errores en el pod B |\n\nRecargar el registro vuelve a leer la base, pero no el código Python ya importado. Por eso las reglas pedían `_get_branch_stock_root_ids` y el pod A no lo tenía. Que el pod A tuviera la imagen anterior lo deduzco de la secuencia; se confirma mirando su tag.\n\n**Una cosa no cierra:** el cliente informa el error a las 15:09:12, después de la señal de apagado del pod A, y el pod B no registra errores. Puede ser un pedido que el A todavía estaba atendiendo, o la hora en que se copió el mensaje. Para cerrarlo, buscaría en los logs del pod A y de cualquier otro proceso entre 15:08:58 y 15:09:30.\n\n**Qué haría con el ticket**\n- **Código:** no tocaría nada. El método existe y la introspección de hoy es coherente con eso.\n- **Clasificación:** módulo `stock_account_multicompany_ux`; resolver como error transitorio de la actualización.\n- **Pendiente de verificar:** que la carga de stock del uid 31 haya quedado hecha y que el cron de cotizaciones haya corrido bien después.\n- **Aparte, para quien maneja los despliegues:** la base se actualizó mientras el pod anterior seguía atendiendo, así que puede repetirse en otras actualizaciones.\n\n**Borrador de respuesta al cliente**\n> Hola. El error del 04/11 cerca de las 12:08 (hora argentina) se dio mientras se actualizaba el sistema, y en los registros posteriores al cambio de versión no vemos que se haya repetido. ¿Podés confirmar que la carga de stock que estabas haciendo quedó bien? Si no quedó, probá hacerla de nuevo y avisanos si vuelve a aparecer el error.\n\nEl ticket lleva más de un mes en Nuevo y sin asignar. No lo modifiqué ni envié nada: en esta sesión no tengo `tuqui-adhoc` ni acceso a Odoo o a los logs, así que el análisis sale solo de tu material. Si querés dar de alta el MCP, te guío con `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 15154,
+  "cache_read_input_tokens": 46711,
+  "output_tokens": 2618,
+  "output_tokens_details": {
+   "thinking_tokens": 1505
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15154,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2553,
+    "cache_read_input_tokens": 28866,
+    "cache_creation_input_tokens": 4133,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4133
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

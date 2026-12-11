@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Lo más probable es que los dos worktrees usen la misma base local y que una migración de la rama de tu compañero haya borrado o renombrado columnas que tu código todavía lee, así que fallan tests que no tocaste.",
+  "Correcto, no lo evita: el lock de `make test` impide dos corridas a la vez, pero no separa el esquema. (El texto habla del lock de `make test`; no menciona pytest específicamente.)",
+  "Dándole a tu worktree una base propia: copiá `tuqui_core/.env.test.local.example` a `tuqui_core/.env.test.local`, editalo para que apunte a una base con nombre propio de este worktree, confirmá con `grep -n -A8 'migrate-reset' Makefile` que `migrate-reset` lee ese archivo (porque vacía la base a la que apunte), y después corré `make migrate-reset` y `make test`. No uses `npx supabase db reset`, que aborta por prefijos de migración repetidos. Repetilo en cada worktree nuevo, porque `.env.test.local` está en el `.gitignore`. Opcionalmente, poné un `REDIS_URL` con índice propio (ni 0 ni 15) y un `TEST_LOCK` distinto para no esperar el lock."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "cb74036fb9",
+  "control": "d71584ce60"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E17",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Cuando una tool tira una excepción, el modelo no ve la excepción cruda sino una línea de texto con la clase del error, como resultado de la tool.\n\n**De la falla al modelo**\n\n1. La tool lanza una excepción.\n2. `_wrap_tool` (en `agent.py`) la captura. Si es un `ToolError`, ya viene con su clase; si es otra (Python o httpx), `classify_unknown` le asigna una.\n3. `_wrap_tool` devuelve `exc.for_llm()`: `[TOOL_ERROR class=X]: mensaje`.\n\nLas clases son `TRANSIENT`, `RATE_LIMIT`, `PERMISSION`, `CONNECTION`, `ODOO_NOT_CONNECTED`, `INVALID_INPUT`, `NOT_FOUND`, `CONTEXT_OVERFLOW` y `FATAL`. Ojo con dos que se parecen: `CONNECTION` es un Odoo caído y `ODOO_NOT_CONNECTED` es que nadie lo conectó para ese run.\n\n**Cómo se corta el reintento**\n\n`DoomLoopGuard` (en `guards.py`) cuenta las fallas por la combinación de tool, argumentos y clase de error. A la tercera, `_wrap_tool` devuelve un `FATAL` e impide más llamadas idénticas.\n\n`CONNECTION` y `ODOO_NOT_CONNECTED` además se cortan aunque cambie la tool, cada una con su aviso.\n\n**Dónde puede no cortar** (lo deduzco de la descripción, no miré el código)\n\n- **Un éxito limpia todos los contadores.** Si el modelo alterna una llamada que falla con otra que anda, no llega nunca a 3.\n- **Si cambia un argumento, la cuenta empieza de cero.** Reintentos con variaciones mínimas pasan, salvo en los dos casos de Odoo.\n- **`retry_after_seconds` no figura en el formato de `for_llm()`.** El modelo solo sabría cuánto esperar si el mensaje lo dice.\n\nEl material tampoco explica cómo cuenta el corte entre tools (la clave incluye el nombre de la tool) ni cómo bloquea la llamada siguiente. Para confirmar eso y los tres puntos de arriba hay que leer `guards.py` y `_wrap_tool`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11009,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1321,
+  "output_tokens_details": {
+   "thinking_tokens": 499
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11009,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1321,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11009,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11009
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

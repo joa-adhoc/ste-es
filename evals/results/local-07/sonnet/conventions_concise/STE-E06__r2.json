@@ -1,0 +1,47 @@
+{
+ "case": "STE-E06",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Los dos worktrees comparten la DB local. Las migraciones de la rama de tu compañero se aplicaron sobre esa DB (el `conftest` las corre) y alguna es destructiva, así que tu código lee columnas que ya no existen. El lock de `make test` evita corridas simultáneas, pero no aísla el esquema.\n\n**Arreglo: una DB propia para tu worktree.**\n\n1. Creá `tuqui_core/.env.test.local` (está en `.gitignore`) a partir de `.env.test.local.example`, apuntando a una base con un nombre propio de este worktree. Las variables exactas salen del ejemplo.\n2. Corré `make migrate-reset`, que arma el esquema desde cero en unos 3 s con tus migraciones. Antes confirmá que toma tu base nueva y no la compartida, porque **vacía la base a la que apunta**. El material dice que los targets de test cargan el override, pero no que `migrate-reset` también lo haga.\n3. Corré los tests.\n\nNo uses `npx supabase db reset`: aborta por los prefijos de migración repetidos.\n\n**Para que no vuelva a pasar:** poné ese override en cada worktree nuevo desde el principio.\n\n**Opcional, correr en paralelo:** el lock solo se puede soltar si además de base propia tenés Redis propio. Poné en `REDIS_URL` un índice distinto de 0 (server de desarrollo) y de 15 (default de `.env.test`), y usá un `TEST_LOCK` distinto. Con aislar solo uno de los dos no alcanza.\n\nEl diagnóstico sale del material, no lo verifiqué contra tu repo ni tu DB.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11132,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 573,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11132,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 573,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11132,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11132
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

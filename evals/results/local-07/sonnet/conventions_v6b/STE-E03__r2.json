@@ -1,0 +1,47 @@
+{
+ "case": "STE-E03",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Corré `make worktree-setup` en el worktree, resolvé aparte las dos dependencias y **no corras `make install` mientras el `.venv` esté linkeado**.\n\n**1. Linkear lo que no viaja en git**\n\n```bash\nmake worktree-setup\n```\n\n**2. Dependencia de Python.** El `.venv` linkeado es el del clone principal. Tenés dos opciones:\n\n- **Instalar solo el paquete nuevo en ese venv** (lo más simple). Un `make install` en el clone principal no necesariamente la toma, porque la dependencia está declarada en tu branch.\n  ```bash\n  <clone-principal>/tuqui_core/.venv/bin/python -m pip install '<paquete>'\n  ```\n- **Armar un venv propio**, si el paquete cambia versiones de otros que ya usan los demás worktrees:\n  ```bash\n  rm tuqui_core/.venv   # borra solo el link: sin -r y sin barra final\n  make install\n  ```\n\n**3. Dependencias web.** El material indica correr `npm ci` en el worktree. Como `web/node_modules` es un link al clone principal, yo sacaría antes el link para no arriesgar esa carpeta:\n\n```bash\nrm web/node_modules   # sin -r y sin barra final\ncd web && npm ci\n```\n\nSi cambiaste `package.json` y el lockfile quedó desactualizado, `npm ci` falla: actualizalo antes con `npm install`, ya sin el link, y commiteá el lockfile.\n\n**4. Tests**\n\n```bash\nmake test\nmake test-web\nmake lint\n```\n\nSumá `make test-rls` si tocás aislamiento entre tenants.\n\nNo probé estos comandos, salen del material que pegaste. En particular, no verifiqué que `make install` acepte el venv propio después de borrar el link ni qué hace `npm ci` sobre un `node_modules` linkeado.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10930,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1516,
+  "output_tokens_details": {
+   "thinking_tokens": 871
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10930,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1516,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10930,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10930
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás en criollo el punto de «Orden»? No sé qué es `account_ux`. ¿Qué pasa, visto desde la pantalla, cuando alguien valida o reenvía una factura, por qué eso puede dejar a esa persona como seguidora, y cómo lo pruebo en la copia de la base?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me lo explicás en criollo, para contestarle al cliente? ¿Qué se puede hacer hoy desde la pantalla y qué tiene que hacer Consultoría? No entiendo qué es `account_ux`, «chatter», «encabezado Reply-To» ni qué son «C1» y «C2»."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás en criollo el punto de «Orden»? No sé qué es `account_ux`: ¿es algo que ya tenemos instalado y que manda la factura sola al validarla? ¿Y eso hace que quien valida quede como seguidor aunque pongamos la regla de «Quitar seguidores»?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "¿Me explicás en criollo el punto de «Orden»? No sé qué es `account_ux`. ¿Qué pasa, visto desde la pantalla, cuando alguien valida o reenvía una factura, por qué eso puede dejar a esa persona como seguidora, y cómo lo pruebo en la copia de la base?",
+ "followup_answer": "Quien valida o reenvía una factura **manda un correo desde Odoo sin darse cuenta o a propósito, y Odoo anota como seguidor a quien lo manda**.\n\n`account_ux` es un módulo, un agregado a la facturación de Odoo. Para este caso importa una sola cosa que hace: al validar una factura, la manda por correo sola, si el diario tiene plantilla.\n\n**Lo que se ve en pantalla**\n\n1. Entrás a una factura en borrador y apretás **Confirmar**.\n2. La factura queda publicada y en el chatter aparece el correo enviado al cliente, a tu nombre.\n3. En el ícono de seguidores del chatter ahora figurás vos.\n\nDesde ahí, cuando el cliente responde, te llega a vos por ser seguidor. Con **Enviar** (reenvío manual) pasa lo mismo.\n\n**Por qué importa el orden**\n\nLa idea era una regla que diga «al validar, quitar a estas personas». Si Odoo corre la regla **antes** de mandar el correo, no encuentra a nadie para quitar, y el envío te agrega después. Sospecho que ese es el orden, pero no lo probé.\n\n**Cómo probarlo en la copia**\n\nAntes, confirmá que la copia **no pueda mandar correos a clientes reales**. Los seguidores se pueden mirar igual aunque el correo no salga. También tiene que poder validar en un diario de venta electrónico (ARCA en homologación).\n\n1. **Sin regla:** con un usuario interno de prueba, creá una factura en uno de esos diarios, confirmala y mirá los seguidores. Tendría que aparecer ese usuario.\n2. **Creá la regla** (Ajustes > Técnico > Reglas de automatización, con modo desarrollador):\n   - Modelo: asiento contable.\n   - Cuándo: el estado pasa a «Publicado».\n   - Filtro: facturas y notas de crédito de cliente.\n   - Acción: «Quitar seguidores», incluyendo al usuario de prueba.\n3. **Validá otra factura** con el mismo usuario y mirá los seguidores:\n   - Si **no está**, la regla corre después del envío y sirve.\n   - Si **sigue estando**, corre antes y así no alcanza.\n4. **Reenviá** esa factura con **Enviar** y volvé a mirar. Espero que el usuario reaparezca, porque la regla de validación no se vuelve a disparar.\n\nSi falla el 3 o el 4, quedaría probar una limpieza que corra un rato después (otra regla o acción programada). Eso deja una ventana en la que una respuesta todavía le llega a esa persona. Si el cliente no la acepta, ahí sí hay que pensar en desarrollo.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12445,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2143,
+  "output_tokens_details": {
+   "thinking_tokens": 1197
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12445,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2143,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 12445,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12445
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "1772cdf359",
+  "persona": "soporte"
+ }
+}

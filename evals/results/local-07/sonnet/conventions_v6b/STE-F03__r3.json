@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Odoo no intenta borrar la recepción WH/IN/00098 (412), sino una recepción nueva y vacía que crea en el mismo intento de confirmar.** Para regularizar, propongo desactivar el bloqueo solo el tiempo necesario para confirmar P00231, probándolo antes en una copia de la base.\n\n**Por qué pasa**\n1. El 11/11 la orden se confirmó, se recibieron las 2 unidades, y después se canceló y se pasó a borrador. La recepción y la factura quedaron.\n2. Al reconfirmar, Odoo crea una recepción. Como las 2 unidades ya están recibidas, queda sin movimientos y la intenta borrar.\n3. El bloqueo de `stock_ux` en «Recepciones» frena ese borrado, y se deshace toda la confirmación.\n\nPor eso el 415 y el 416 no existen: cada intento consume un número de id que no se reutiliza, aunque la operación se deshaga. Surge del código y los datos que pasaste; no lo reproduje.\n\n**Cómo regularizar**\n1. En la copia, entrá a Inventario → Configuración → Tipos de operaciones → Recepciones y desmarcá «Bloquear eliminación de traslados».\n2. Confirmá P00231.\n3. Volvé a marcar la casilla.\n4. Revisá que:\n   - la orden quede como Orden de compra, con WH/IN/00098 como única recepción;\n   - la línea siga en 2 pedidas, 2 recibidas y 2 facturadas;\n   - el stock del producto no cambie y BILL/2026/11/0007 siga contabilizada.\n\nSi da bien, repetilo en producción en un momento de poco movimiento, porque la casilla afecta a todas las recepciones. No hace falta anular la factura, hacer una devolución ni cargar otra orden.\n\n**Arreglo de fondo**\n\nEl bloqueo también frena la limpieza que hace Odoo estándar, así que puede repetirse en cualquier orden que se reconfirme con todo ya recibido. Propongo que `stock_ux` deje borrar traslados en borrador y sin movimientos. Eso también permitiría borrarlos a mano, y lo tiene que decidir quien mantiene el módulo.\n\n**Pregunta abierta:** cómo se pudo cancelar la orden con la recepción hecha y la factura. No se leyó ese código, y tampoco sé si la factura se contabilizó antes o después de cancelar.\n\n**Respuesta sugerida para el cliente**\n\n> El error aparece porque la orden se canceló y volvió a borrador después de haber recibido la mercadería. Al confirmarla de nuevo, el sistema intenta descartar una recepción vacía y una protección de las recepciones lo impide. No intenta borrar tu recepción WH/IN/00098. Vamos a probar la solución en una copia antes de aplicarla; mientras tanto, no cargues otra orden ni anules la factura.\n\nNo pude cargar las reglas de la empresa porque `tuqui-adhoc` no está disponible en esta sesión; el alta se hace con `adhoc-way-guide`. Cuando esté, puedo cargar el arreglo de `stock_ux` como reporte.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11198,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3446,
+  "output_tokens_details": {
+   "thinking_tokens": 2340
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11198,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3446,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11198,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11198
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

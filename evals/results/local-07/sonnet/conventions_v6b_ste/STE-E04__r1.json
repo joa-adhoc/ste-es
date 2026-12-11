@@ -1,0 +1,47 @@
+{
+ "case": "STE-E04",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Con `replace` (el modo por defecto), lo que mandás **pisa** el valor actual del campo. Con `append`, lo que había se conserva y lo nuevo va abajo.\n\nSi la descripción dice \"Hablar con el cliente\" y mandás \"Enviar presupuesto\":\n\n| Modo | Queda |\n|---|---|\n| `replace` | \"Enviar presupuesto\" |\n| `append` | \"Hablar con el cliente\" y abajo \"Enviar presupuesto\" |\n\n- **Qué mandar:** con `append`, solo el texto nuevo. Si incluís el anterior, queda duplicado.\n- **Qué campos suma:** solo los de tipo `html` y `text`. El resto se reemplaza en los dos modos.\n- **Cuidado con `replace`:** en descripciones y notas internas, el valor anterior no queda en el chatter y no se puede recuperar desde ahí.\n\n**Si el `append` falla a mitad de camino,** los registros ya escritos **quedan escritos**, porque se escribe de a uno y no hay una transacción que revierta todo.\n\nPor ejemplo, mandás los registros 10, 11, 12 y 13, y falla el 12. El error es `append_partially_applied` y trae:\n\n- `written_ids: [10, 11]`: ya tienen el texto nuevo.\n- `failed_id: 12`: el que falló, sin escribir.\n- `pending_ids: [12, 13]`: los que faltan.\n\nReintentá **solo con `pending_ids`**, después de resolver la causa de la falla. Si repetís la llamada completa, el 10 y el 11 reciben el texto dos veces.\n\nSi falla el **primer** registro, no se escribió nada: sale un error común y podés reintentar la llamada entera. Lo mismo si falla la lectura previa del valor actual (`append_precheck_failed`), porque en ese caso no escribe.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11332,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 915,
+  "output_tokens_details": {
+   "thinking_tokens": 273
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11332,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 915,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11332,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11332
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

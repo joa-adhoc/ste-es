@@ -1,0 +1,47 @@
+{
+ "case": "STE-E01",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Para que pase el review necesitás una migración idempotente con RLS, un test de aislamiento y un modelo Pydantic.\n\n**1. Crear la migración**\n\n```bash\nsupabase migration new <nombre>\n```\n\nQueda en `supabase/migrations/`. La guía pide el formato `NNNN_descripcion.sql`, pero el CLI de Supabase suele poner un timestamp como prefijo: mirá cómo se llaman las que ya están y seguí ese formato.\n\n**2. Qué tiene que tener la migración**\n\n`mi_tabla` y las columnas son de ejemplo:\n\n```sql\nCREATE TABLE IF NOT EXISTS mi_tabla (\n    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id uuid NOT NULL\n    -- resto de las columnas\n);\n\n-- Solo si necesitás índices\nCREATE INDEX IF NOT EXISTS mi_tabla_workspace_id_idx\n    ON mi_tabla (workspace_id);\n\nALTER TABLE mi_tabla ENABLE ROW LEVEL SECURITY;\n\nDO $$ BEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_policies\n    WHERE schemaname = 'public'\n      AND tablename  = 'mi_tabla'\n      AND policyname = 'mi_tabla_workspace_isolation'\n  ) THEN\n    CREATE POLICY mi_tabla_workspace_isolation ON mi_tabla\n      USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n  END IF;\nEND $$;\n```\n\nTiene que poder correr varias veces sin error.\n\n**3. Fuera de la migración**\n\n- Un test de aislamiento en `tuqui_core/tests/test_rls.py` (en la sección de RLS figura como `tests/test_rls.py`).\n- El modelo Pydantic de la tabla.\n- En el código, no dependas de un filtro por `workspace_id` como única protección: la principal es RLS.\n\n**Cuidado antes de abrir el PR**\n\nEl preview corre la migración **contra la base real de staging**, no contra una copia. Abrí el PR con la tabla ya bien definida y leé antes [`docs/infra-ci-cd.md`](./docs/infra-ci-cd.md#un-pr-preview-escribe-en-la-base-de-staging).\n\nEl tracking es por nombre de archivo, así que deduzco esto (no lo probé):\n- Si editás la migración sin renombrarla, staging no vuelve a correrla.\n- Si la renombrás, corre de nuevo, pero los `IF NOT EXISTS` saltean la tabla y la policy que ya existen. Un cambio de columnas o de policy no se aplicaría.\n\nSi más adelante tenés una tabla **sin** `workspace_id`, eso se discute antes de crearla.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11170,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1740,
+  "output_tokens_details": {
+   "thinking_tokens": 740
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11170,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1740,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11170,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11170
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

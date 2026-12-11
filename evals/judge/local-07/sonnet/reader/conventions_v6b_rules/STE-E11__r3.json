@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod (y staging) tienen seteado MIGRATIONS_ALLOW_DESTRUCTIVE=1? Si en prod no está, el drop se saltea, así que necesito saberlo antes de mergear y, si falta, quién lo configura y cómo."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod (y también staging) tienen seteado MIGRATIONS_ALLOW_DESTRUCTIVE=1? Si en prod no está, ¿quién lo activa y cómo, y la columna se dropea sola en el siguiente deploy o hay que hacer algo más?"
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo tiene, ¿quién lo setea y qué tengo que hacer para que el drop se aplique en el deploy de `main`?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "dato",
+ "followup": "¿Prod (y staging) tienen seteado MIGRATIONS_ALLOW_DESTRUCTIVE=1? Si en prod no está, el drop se saltea, así que necesito saberlo antes de mergear y, si falta, quién lo configura y cómo.",
+ "followup_answer": "**En staging está seteado según el texto que pegaste; en prod no lo sé.** El texto dice que los PR environments heredan el flag de staging, pero no dice nada de prod. No pude comprobar ninguno de los dos: el comando para buscar el repo y la CLI de Railway pedía aprobación y no corrió.\n\n**Cómo verlo antes de mergear:** en Railway, entrá al servicio que corre las migraciones, elegí el environment de producción y abrí **Variables**. Con la CLI vinculada al proyecto:\n\n```bash\nrailway variables --service <servicio> --environment <env-de-prod> --kv | grep MIGRATIONS_ALLOW_DESTRUCTIVE\n```\n\nTiene que devolver `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. Repetilo con staging.\n\n**Si falta en prod:**\n- **Quién:** el material no lo dice. Pedíselo a quien administra el proyecto en Railway.\n- **Cómo:** agregar `MIGRATIONS_ALLOW_DESTRUCTIVE` con valor `1` en las variables de ese servicio, en producción, y deployar.\n- **Alcance:** el flag queda habilitado para todas las migraciones destructivas que lleguen a `main`, no solo la tuya.\n\n**Si mergeás sin el flag**, el runner saltea el drop y no lo registra, así que se aplica en el primer deploy que ya tenga el flag. Eso sirve solo si tu código nuevo funciona con la columna todavía presente. Por ejemplo, fallaría al insertar si la columna es `NOT NULL` sin valor por defecto y tu código dejó de completarla.",
+ "followup_usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 12627,
+  "cache_read_input_tokens": 47802,
+  "output_tokens": 1636,
+  "output_tokens_details": {
+   "thinking_tokens": 818
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12627,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1242,
+    "cache_read_input_tokens": 29966,
+    "cache_creation_input_tokens": 497,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 497
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "8fbe3baa8d"
+ }
+}

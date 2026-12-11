@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El usuario aprieta **Connect**, autoriza en el provider y el backend guarda sus tokens. Si después algunas habilidades no contestan, **queda conectado igual**, con un aviso. Solo si no contesta ninguna se borra el token.\n\n**Antes, una sola vez:** un admin registra el server con `auth_type=oauth_per_user` y carga `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`.\n\n### Conexión\n\n1. **Usuario → front:** entra a `/connectors` y aprieta **Connect**.\n2. **Front → backend:** llama a `GET /api/mcp-oauth/{server_id}/start`.\n3. **Backend → front:** devuelve la `authorize_url` con:\n   - Un `state` protegido con AES-GCM, que vence a los 10 minutos. Lleva `server_id`, `user_id`, `issued_at` y `nonce`. Según el caso, también `code_verifier` (PKCE) y `scope_profile`.\n   - `access_type=offline` y `prompt=consent`. Google necesita los dos para emitir el refresh token, incluso al reconectar. Los demás providers los ignoran.\n4. **Front → provider:** redirige el navegador y el usuario autoriza ahí.\n5. **Provider → backend:** redirige a `GET /api/mcp-oauth/callback?code=...&state=...`. Vuelve directo al backend, no al front.\n6. **Backend → provider:** valida el `state`, cambia el `code` por tokens en `token_url` y los guarda encriptados en `user_mcp_oauth_tokens`.\n7. **Backend → provider (prueba de humo):** consulta en paralelo todas las habilidades habilitadas.\n8. **Backend → front:** redirige a la pantalla que corresponde según el dueño del token:\n\n| Dueño | Destino |\n|---|---|\n| Usuario | `/w/{slug}/settings/connectors?connected={server_id}` |\n| Cuenta de servicio | `/w/{slug}/settings/members/{member_id}?connected=...` |\n\n### Si algunas habilidades no contestan\n\n| Resultado de la prueba | Token | Qué ve el usuario |\n|---|---|---|\n| Contesta al menos una, pero no todas | Se conserva | Banner de conexión parcial (`connect_warning=<habilidades>`) |\n| No contesta ninguna | Se borra | Banner de error en la card (`connect_error=<motivo>`) |\n\nEl criterio es que desconectarlo por una habilidad rota sería peor que dejarle usar las que sí andan.\n\n### Uso posterior\n\nAl armar los toolsets, `refresh_if_expired` renueva el token si le quedan menos de 60 segundos de validez.\n\nEl parámetro `resource` (RFC 8707) viaja al autorizar, al intercambiar y al refrescar, pero **solo si el discovery lo guardó**. No se adivina, porque el servidor de autorización rechaza un valor que no reconoce. Los conectores viejos siguen andando sin él.\n\n### Lo que el material no dice\n\nNo miré el código; todo sale del texto que pasaste. Para estos casos habría que revisarlo:\n\n- si las habilidades que fallaron se reintentan solas o hay que reconectar;\n- cuánto espera la prueba de humo antes de dar una habilidad por caída;\n- qué ve el usuario si el `state` venció o falla el intercambio;\n- qué pasa si falla el refresh.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11409,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1799,
+  "output_tokens_details": {
+   "thinking_tokens": 606
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11409,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1799,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11409,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11409
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**Odoo no intenta borrar la recepción real (412, WH/IN/00098), sino una recepción vacía que crea en el mismo momento de confirmar.** Para regularizar la orden alcanza con confirmarla con el bloqueo desactivado por un momento.\n\n**Por qué pasa**\n1. La orden se confirmó, se recibió, se canceló (13:26) y volvió a borrador (13:27).\n2. Al reconfirmar, Odoo crea una recepción nueva. Como las 2 unidades ya están recibidas, queda sin movimientos y Odoo la borra.\n3. `stock_ux` frena ese borrado porque «Recepciones» tiene el bloqueo activado.\n4. El error deshace toda la operación. Por eso 415 y 416 no existen, y cada intento muestra un número nuevo.\n\n**Cómo regularizar** (probalo antes en una copia de la base)\n1. Confirmá con el cliente que la compra sigue en pie. Si la querían anular, no sigas: eso lleva devolución y nota de crédito.\n2. En Inventario → Configuración → Tipos de operación → «Recepciones», desmarcá «Bloquear eliminación de traslados».\n3. En P00231, tocá **Confirmar orden**, sin cambiar antes las líneas.\n4. Volvé a marcar el bloqueo. Mientras está desmarcado, vale para todas las recepciones.\n5. Revisá que P00231 quede como Orden de compra, con WH/IN/00098 como única recepción, 2 recibidas y 2 facturadas.\n\nNo hace falta tocar la recepción ni la factura, y el stock no debería moverse. La fecha de confirmación de la orden probablemente pase a ser la del día en que la confirmes.\n\n**Respuesta sugerida al cliente**\n> El error no indica un problema con la mercadería recibida ni con la factura. Aparece porque la orden se canceló y se volvió a borrador después de recibida, y al confirmarla de nuevo choca con el bloqueo de eliminación de traslados. Antes de corregirlo, ¿nos confirman que la compra de P00231 sigue en pie?\n\n**Arreglo de fondo:** `stock_ux` no debería bloquear el borrado de esa recepción vacía que Odoo crea por su cuenta. Conviene reportarlo, porque puede repetirse en cualquier base con el bloqueo activado.\n\n**Sin verificar**\n- No probé los pasos en ninguna base. El diagnóstico sale del material que pasaste.\n- No sé por qué Odoo permitió cancelar una orden con la recepción hecha, porque ese código no se leyó.\n- En esta sesión no tengo `tuqui-adhoc`, así que no consulté las reglas de la empresa para operar Odoo. Para darlo de alta, usá `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11231,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3562,
+  "output_tokens_details": {
+   "thinking_tokens": 2584
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11231,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3562,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11231,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11231
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

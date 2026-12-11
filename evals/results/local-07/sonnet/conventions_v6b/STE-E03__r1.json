@@ -1,0 +1,47 @@
+{
+ "case": "STE-E03",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Linkeá el worktree con `make worktree-setup` y, antes de instalar nada, cortá los dos links de lo que tu branch cambia, así no tocás el clone principal. Desde la raíz del worktree:\n\n```bash\nmake worktree-setup\n\n# Python: venv propio por la dependencia nueva\nrm tuqui_core/.venv        # sin -r ni barra final: borra solo el link\nmake install\n\n# Web: node_modules propio\nrm web/node_modules        # ídem\n(cd web && npm ci)\n\nmake test\nmake test-web\nmake lint\n```\n\n- **Python:** no corras `make install` con el `.venv` todavía linkeado. La otra opción es instalar el paquete en el venv del clone principal; ocupa menos, pero lo comparten todos los worktrees y puede cambiarles versiones.\n- **Web:** la guía dice correr `npm ci` directamente. Yo saco el link antes porque, según la versión de npm, `npm ci` podría vaciar la carpeta del clone principal a través del link.\n- **Lockfile:** si cambiaste `web/package.json` y no actualizaste `package-lock.json`, `npm ci` falla. En ese caso corré `npm install` en `web/` y commiteá el lockfile.\n\nSi tocás aislamiento entre tenants, sumá `make test-rls`. Si estás en un workspace de Tuqui Work, no armes el venv ni `node_modules` propios: pusheá y dejá que los tests los corra CI.\n\nNo probé estos comandos, salí solo de la guía que pegaste. En particular, no verifiqué que `make install` cree el venv desde cero.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10928,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1890,
+  "output_tokens_details": {
+   "thinking_tokens": 1340
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10928,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1890,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10928,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10928
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

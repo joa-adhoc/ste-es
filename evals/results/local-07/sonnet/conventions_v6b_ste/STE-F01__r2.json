@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**El error del ticket 140512 fue pasajero y salió de la actualización del 04/11: no veo un bug que corregir en el módulo.** La base ya tenía las reglas de acceso nuevas, pero el pod A seguía atendiendo con el código anterior.\n\n| Hora UTC (04/11) | Qué pasó |\n|---|---|\n| 15:06:29 | Arranca el pod A, con la imagen anterior según se desprende de los logs |\n| 15:08:01 | Se actualiza `stock_account_multicompany_ux` y se reescriben las reglas 507 y 508, que usan `_get_branch_stock_root_ids` |\n| 15:08:36–39 | El pod A recarga el registro, y el usuario 31 recibe el error tres veces |\n| 15:08:53–58 | Arranca el pod B con la imagen nueva y se apaga el A |\n| 15:09–15:30 | Ningún error en el pod B |\n\nEl cron de cotizaciones que falló a las 15:08:40 muestra el mismo patrón: la base pedía un método que el pod A no tenía.\n\n**Lo que no cierra o no verifiqué**\n- El ticket dice 15:09:12 y los errores registrados son de las 15:08:37–38. Puede ser la hora en que se mostró o copió el cartel, pero no lo comprobé. Se cierra mirando el pod A entre 15:08:58 y 15:09:15.\n- Que el método sea nuevo en la versión 19.0.1.7.0 es una inferencia. Se confirma en el historial del repo.\n- No consulté la base ni los logs por mi cuenta, porque en esta sesión no tengo acceso a `tuqui-adhoc`. El análisis sale de lo que pegaste; el alta se hace con `adhoc-way-guide`.\n\n**Qué haría**\n1. Cargar el módulo `stock_account_multicompany_ux` en el ticket y cerrarlo con esta respuesta:\n   > Hola. El error apareció porque justo en ese momento se estaba actualizando el sistema, alrededor de las 12:08 (hora argentina). Duró muy poco y después no vimos más errores (revisamos hasta las 12:30). Te pedimos que verifiques si el stock que estabas cargando quedó guardado y, si no, que lo cargues de nuevo. Si te vuelve a aparecer, avisanos.\n2. Revisar que el cron «Consolidation: bring currency rates in» haya corrido bien después de las 15:08:53. Que no haya errores no prueba que se haya ejecutado.\n3. Avisar al equipo que maneja las actualizaciones: la base se actualiza mientras el pod viejo sigue atendiendo, y eso le puede pasar a otros clientes.\n\nNo cambié nada en el ticket.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11204,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3044,
+  "output_tokens_details": {
+   "thinking_tokens": 2090
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11204,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3044,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11204,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11204
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

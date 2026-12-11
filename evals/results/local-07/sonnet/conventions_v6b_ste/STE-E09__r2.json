@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "El usuario hace clic en **Connect**, autoriza en el provider y vuelve conectado. El backend hace el intercambio de tokens y después prueba las habilidades: si contesta al menos una, la conexión queda; si no contesta ninguna, se borra el token. Esto sale solo del material que pasaste, no lo contrasté con el código.\n\n### Antes: configuración (una vez)\n\nEl admin registra el server con `auth_type=oauth_per_user` y carga `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`.\n\n### Conexión\n\n1. **Usuario → front:** abre `/connectors` y hace clic en **Connect** en el server.\n2. **Front → backend:** llama a `GET /api/mcp-oauth/{server_id}/start`.\n3. **Backend → front:** devuelve la `authorize_url` con:\n   - Un `state` protegido con AES-GCM, que vence a los 10 minutos. Lleva `server_id`, `user_id`, `issued_at` y `nonce`. En algunos casos suma `code_verifier` (PKCE) y `scope_profile` (conectores de plataforma).\n   - `access_type=offline` y `prompt=consent`. Google necesita los dos para emitir un refresh token, incluso al desconectar y volver a conectar. Los demás providers los ignoran.\n4. **Front → provider:** redirige al usuario, que autoriza ahí.\n5. **Provider → backend:** redirige a `GET /api/mcp-oauth/callback?code=...&state=...`.\n6. **Backend → provider:** valida el `state`, cambia el `code` por los tokens en `token_url` y los guarda encriptados en `user_mcp_oauth_tokens`.\n7. **Backend → habilidades:** prueba en paralelo todas las habilidades habilitadas.\n8. **Backend → front:** redirige a `/w/{slug}/settings/connectors?connected={server_id}`. Si el dueño de la conexión es una cuenta de servicio, va a `/w/{slug}/settings/members/{member_id}?connected=...`.\n\n### Si algunas habilidades no contestan\n\n| Resultado de la prueba | Token | Qué ve el usuario |\n|---|---|---|\n| Contesta al menos una | Se conserva y queda conectado | Banner de conexión parcial (`connect_warning=<habilidades>`) |\n| No contesta ninguna | Se borra | Banner de error en la card (`connect_error=<motivo>`) |\n\nEl criterio es que desconectar todo por una habilidad rota sería peor que dejar usar las que sí andan.\n\n### Después: renovación del token\n\n`refresh_if_expired` corre al armar los toolsets y renueva el token si le quedan menos de 60 segundos.\n\n### El parámetro `resource` (RFC 8707)\n\nViaja al autorizar (paso 3), al intercambiar el código (paso 6) y al renovar. Se manda solo si el discovery lo guardó a partir de la metadata del server. Los conectores anteriores a ese campo siguen andando sin él. No se adivina, porque el servidor de autorización rechaza los valores que no reconoce.\n\n### Lo que el material no dice\n\n- Qué pasa si el `state` venció o es inválido, si el usuario rechaza la autorización o si falla el intercambio o la renovación.\n- Si una habilidad que falló en la prueba se vuelve a probar más tarde, o cuánto se espera antes de darla por caída.\n- Si al **reconectar** y no contestar ninguna, el borrado se lleva también un token anterior que funcionaba. Lo revisaría en el código, porque una caída momentánea del server podría dejar desconectado al usuario.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11405,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1862,
+  "output_tokens_details": {
+   "thinking_tokens": 598
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11405,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1862,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11405,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11405
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

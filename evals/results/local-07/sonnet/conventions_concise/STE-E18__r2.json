@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Una memoria se guarda en un scope (usuario o workspace), entra al prompt de cada turno como un resumen corto y se borra cuando es la más vieja y su scope ya tiene 50.\n\n1. **Guardado.** El modelo la guarda con una tool (por el nombre, `manage_memory`). Las de usuario son personales y las de workspace las comparte el equipo.\n2. **Tope.** Hay 50 por scope. Al entrar la 51, en la misma transacción se borra la de `created_at` más antiguo. El modelo se entera por la respuesta de la tool. El material la llama \"silenciosa\", así que entiendo que a la persona no se le avisa.\n3. **Inyección en cada turno.** `_load_chat_setup` (en `tuqui_core/chat/agent.py`) las pone después del bloque `CURRENT USER` y antes del de proyecto, primero las de workspace y después las de usuario. De cada una va el título más:\n   - el resumen, si tiene;\n   - si no, el cuerpo hasta 250 caracteres, con `... [read]` cuando es más largo.\n4. **Lectura a demanda.** Si el modelo necesita el contenido completo, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas** actúan dos límites distintos:\n\n| Límite | Cuándo actúa | Qué hace | Criterio |\n|---|---|---|---|\n| Tope de 50 por scope | Al guardar | Borra la memoria | Antigüedad |\n| Presupuesto de 12K caracteres (unos 3K tokens) | Al armar el prompt | La deja afuera de ese turno, sin borrarla | Parecido con el mensaje actual (rapidfuzz) |\n\nConsecuencias que se desprenden del diseño:\n\n- **El presupuesto puede saltar seguido.** Con los dos scopes llenos son hasta 100 encabezados, y 100 de 250 caracteres ya son unos 25K. El costo queda en unos 3K tokens por ese recorte, no por el tope de 50.\n- **Lo que ve el modelo cambia según el mensaje.** Una memoria relevante pero escrita con otras palabras puede quedar afuera, porque rapidfuzz compara texto, no significado.\n- **Usar una memoria no la protege.** El borrado mira solo la fecha de creación, así que una regla vieja y muy usada se va antes que una nueva y trivial.\n\nEl material no dice cómo llega el modelo a una memoria que quedó afuera del prompt (sin su `id` no puede pedirla), ni si editar una cambia su lugar en la cola de borrado. Todo esto sale del texto que pegaste; no lo verifiqué contra el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10750,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1223,
+  "output_tokens_details": {
+   "thinking_tokens": 293
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10750,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1223,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10750,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10750
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

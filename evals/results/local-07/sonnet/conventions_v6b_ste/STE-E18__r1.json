@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Una memoria se guarda en la base, entra resumida al system prompt en cada turno y se borra cuando su alcance se llena y le toca por antigüedad.\n\n1. **Guardado.** El modelo la guarda en uno de dos alcances: usuario (personal) o workspace (compartida con el equipo). El material no detalla esta llamada; solo muestra `manage_memory` para leer.\n\n2. **Inyección en cada turno.** `_load_chat_setup` arma el system prompt y pone las memorias después del bloque `CURRENT USER` y antes del bloque del proyecto, primero las del workspace y después las personales. De cada una entra solo un encabezado:\n   - el título más el resumen, si tiene;\n   - si no tiene, el título más hasta 250 caracteres del cuerpo, con `[read]` si el cuerpo es más largo.\n\n3. **Lectura a demanda.** Si el modelo necesita el texto completo, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas** actúan dos límites distintos:\n\n| Límite | Cuándo actúa | Qué hace |\n|---|---|---|\n| 50 memorias por alcance | Al guardar la número 51 | **Borra** la más vieja por `created_at`, en la misma transacción |\n| 12.000 caracteres de encabezados (unos 3K tokens) | Al armar el prompt | **Deja afuera** de ese turno las que menos se parecen al mensaje actual (rapidfuzz), pero no las borra |\n\nEl borrado avisa al modelo en la respuesta de la herramienta, pero el material lo llama silencioso, así que entiendo que la persona no se entera.\n\n**Cosas a tener en cuenta**\n\n- **El uso no protege a una memoria.** Como el orden es por fecha de creación, se puede borrar una que se usa todos los días.\n- **El recorte por presupuesto puede activarse seguido.** Con los dos alcances llenos son 100 memorias. Con encabezados de 250 caracteres serían unos 25.000, el doble del límite. La cifra de \"~3K tokens para 50 memorias\" cubre un solo alcance, y aun ahí queda justa.\n- **rapidfuzz compara texto, no significado.** Una memoria relevante escrita con otras palabras puede quedar afuera.\n- **Una memoria con resumen no lleva `[read]`**, aunque el cuerpo sea largo. El modelo puede no saber que hay más para leer.\n\nEl material tampoco dice si el modelo se entera de que quedaron memorias afuera en un turno, ni si el resumen tiene un largo máximo. Para confirmarlo habría que mirar `tuqui_core/chat/agent.py` y el código de `manage_memory`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10929,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1479,
+  "output_tokens_details": {
+   "thinking_tokens": 541
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10929,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1479,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10929,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10929
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

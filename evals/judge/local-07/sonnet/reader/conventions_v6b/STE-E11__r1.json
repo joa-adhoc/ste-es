@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod y staging tienen `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo sabés, ¿dónde lo verifico antes de mergear?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod (y staging) tienen seteado `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no, ¿dónde lo verifico o quién lo activa antes de que mergee?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod y staging tienen hoy `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no la tienen, ¿dónde la seteo o a quién se la pido antes de mergear?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Prod y staging tienen `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo sabés, ¿dónde lo verifico antes de mergear?",
+ "followup_answer": "**Staging sí lo tiene, según el texto; de prod no lo sé.** El texto dice que el PR env \"hereda el flag de staging\". Eso describe lo que había cuando se aplicó `0180_chat_ga`, así que conviene confirmar los dos.\n\n**Dónde verlo:** en Railway, entrá al proyecto, elegí el environment (producción y después staging), abrí el servicio que corre la migración y mirá la pestaña **Variables**. Buscá `MIGRATIONS_ALLOW_DESTRUCTIVE=1`.\n\nCon la CLI, filtrando para no imprimir el resto de los secretos (no la probé acá):\n\n```bash\nrailway variables --service <servicio> --environment production --kv | grep MIGRATIONS_ALLOW_DESTRUCTIVE\nrailway variables --service <servicio> --environment staging --kv | grep MIGRATIONS_ALLOW_DESTRUCTIVE\n```\n\nLos nombres del servicio y de los environments pueden ser otros en tu proyecto. Si no tenés acceso, pedíselo a quien administre Railway.\n\n**Si en prod no está,** no mergees a `main` contando con que la columna se borre: el runner saltea la migración sin registrarla. Antes hay que decidir con quien administre el deploy si se agrega la variable. Después del deploy, confirmá que el archivo figure en `_migrations` y que la columna ya no esté.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11920,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1083,
+  "output_tokens_details": {
+   "thinking_tokens": 593
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11920,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1083,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11920,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11920
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "8be0af09f0"
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E01",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La migración tiene que habilitar RLS con su policy por workspace y poder correr varias veces sin error. Además, el PR necesita un test de aislamiento y un modelo Pydantic.\n\n**La migración**\n\nCreala con `supabase migration new <nombre>`, en `supabase/migrations/`. Cambiá `mi_tabla` y las columnas:\n\n```sql\nCREATE TABLE IF NOT EXISTS mi_tabla (\n    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id uuid NOT NULL\n    -- your columns\n);\n\n-- only if you need indexes\nCREATE INDEX IF NOT EXISTS mi_tabla_workspace_id_idx ON mi_tabla (workspace_id);\n\nALTER TABLE mi_tabla ENABLE ROW LEVEL SECURITY;\n\nDO $$ BEGIN\n  IF NOT EXISTS (\n    SELECT 1 FROM pg_policies\n    WHERE schemaname = 'public'\n      AND tablename = 'mi_tabla'\n      AND policyname = 'mi_tabla_workspace_isolation'\n  ) THEN\n    CREATE POLICY mi_tabla_workspace_isolation ON mi_tabla\n      USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n  END IF;\nEND $$;\n```\n\nLa regla pide la tabla, los índices y la policy idempotentes, más el RLS habilitado. El `id`, el `NOT NULL` y el índice por `workspace_id` son sugerencias mías.\n\n**Fuera de la migración**\n\n- Un test de aislamiento en `tuqui_core/tests/test_rls.py`.\n- El modelo Pydantic de la tabla.\n- No dejes el filtro por `workspace_id` solo en la aplicación: la defensa principal es RLS.\n\n**Cuidado antes de abrir el PR**\n\n- **El preview escribe en la base de staging:** la migración se aplica ahí apenas abrís el PR. Abrilo con la migración ya revisada. El detalle está en `docs/infra-ci-cd.md`, sección \"Un PR preview escribe en la base de staging\".\n- **No la renombres después:** el registro es por nombre de archivo, así que se vuelve a aplicar.\n- **Cambios posteriores:** por ese mismo registro, entiendo que editar el archivo ya aplicado no lo vuelve a correr en staging. Y si corriera, `IF NOT EXISTS` no actualizaría la tabla ni la policy existentes. No lo verifiqué.\n- **Nombre del archivo:** la guía pide `NNNN_descripcion.sql`, pero `supabase migration new` suele generar un prefijo con fecha y hora. Mirá cómo se llaman las migraciones que ya están y, si hace falta, renombrala antes de abrir el PR.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11141,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1975,
+  "output_tokens_details": {
+   "thinking_tokens": 979
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11141,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1975,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11141,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11141
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

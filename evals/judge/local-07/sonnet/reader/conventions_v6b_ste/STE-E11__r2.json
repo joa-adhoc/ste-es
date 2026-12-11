@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` y desde qué rama se deploya? Si no lo sabés, ¿dónde lo verifico en Railway y qué hago para que el DROP se aplique en prod si el permiso no está?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` y desde qué rama se deploya? Si no tiene el permiso, ¿cómo y cuándo se borra la columna en prod?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Cómo llega a prod? ¿Desde qué rama se deploya y tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo tiene, ¿quién lo activa o cómo se aplica ahí el drop?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` y desde qué rama se deploya? Si no lo sabés, ¿dónde lo verifico en Railway y qué hago para que el DROP se aplique en prod si el permiso no está?",
+ "followup_answer": "No lo sé: el material no dice si prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` ni desde qué rama se deploya. Solo dice que el `DROP` se aplica si tiene el permiso y la rama es `staging` o `main`.\n\n**Dónde mirarlo en Railway** (nombres de pantalla de memoria, no los verifiqué acá). Entrá al proyecto, elegí el environment de producción y abrí el servicio que corre las migraciones:\n\n- **Variables:** buscá `MIGRATIONS_ALLOW_DESTRUCTIVE` y fijate que valga `1`.\n- **Settings → Source:** mirá la rama conectada. Es la que llega como `RAILWAY_GIT_BRANCH`.\n\n**Si falta el permiso:**\n\n1. Acordalo con quien administra la infra, porque queda habilitado para todas las migraciones destructivas que vengan después, no solo la tuya.\n2. Agregá `MIGRATIONS_ALLOW_DESTRUCTIVE=1` en ese servicio, solo en producción.\n3. Deployá o redeployá desde `main`. Como la migración salteada no quedó registrada, el runner la vuelve a tomar.\n4. Confirmá en la tabla `_migrations` de prod que figura tu archivo.\n\n**Si prod se deploya desde otra rama** que no es `staging` ni `main`, la variable no alcanza: según el material, el runner la va a saltear siempre. Ahí hay que revisar el código de `tuqui_core/db/migrate.py` y definir el cambio con el equipo. No lo esquivaría borrando la marca `-- destructive: true`, porque el preview de tu PR dropearía la columna en la base de staging.\n\n**Antes de habilitarlo:** si durante el deploy el código anterior sigue atendiendo, puede fallar apenas se dropee la columna. Lo más seguro son dos PRs: primero uno que deje de usar la columna y, con ese ya en prod, otro que la dropee.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11997,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1288,
+  "output_tokens_details": {
+   "thinking_tokens": 584
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11997,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1288,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11997,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11997
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "fcde50e447"
+ }
+}

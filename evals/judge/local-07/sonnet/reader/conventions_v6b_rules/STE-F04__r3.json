@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Entiendo el criterio del módulo, pero todavía no sé por qué sale el error. ¿Dónde veo el texto completo del error con el modo desarrollador y cómo identifico qué tipo de registro y qué reglas lo causan? ¿Y puede ser que el reporte de seguimiento aplique la regla de compañía y el libro mayor de Contabilidad no? Necesito saber qué le digo al cliente: ¿es un error a corregir o el comportamiento esperado?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Entiendo que el criterio es que se pueda ver pero no modificar. Pero el usuario recibe el error al hacer clic en «Ver asientos» desde la factura del punto 22. ¿Cómo obtengo el texto completo del error con el modo desarrollador y qué tengo que mirar para saber si la regla que lo bloquea es de compañía, de sucursal o de otro módulo? ¿Y qué le digo al cliente mientras tanto, si el error sigue apareciendo?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Gracias. Para poder cerrar esto necesito saber cuál es el texto completo del error con el modo desarrollador activado: qué tipo de registro dice que no puede leer y cuál es el nombre de las reglas que lo impiden. ¿Me explicás paso a paso cómo activo el modo desarrollador y dónde veo ese detalle en el mensaje? Además, ¿podés aclararme qué quiere decir 'regla de compañía' y 'regla de sucursal' en pantalla, para saber dónde mirar en la configuración del usuario?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "Entiendo el criterio del módulo, pero todavía no sé por qué sale el error. ¿Dónde veo el texto completo del error con el modo desarrollador y cómo identifico qué tipo de registro y qué reglas lo causan? ¿Y puede ser que el reporte de seguimiento aplique la regla de compañía y el libro mayor de Contabilidad no? Necesito saber qué le digo al cliente: ¿es un error a corregir o el comportamiento esperado?",
+ "followup_answer": "**Todavía no puedo decirte si es un error o el comportamiento esperado.** Eso lo define la regla que nombra el mensaje, y no la vi. Como ya reprodujiste el problema, esa información está en tu pantalla.\n\n**Dónde ver el texto y qué mirar**\n1. Activá el modo desarrollador: agregá `?debug=1` a la URL, o andá a Ajustes y, al final de la pantalla, «Activar el modo desarrollador».\n2. Repetí el recorrido hasta «Ver asientos». El cuadro del error trae todo el texto, y es el que el cliente resumió como «las siguientes reglas lo impiden».\n3. Copiá tres cosas: el nombre del tipo de registro, con su modelo entre paréntesis (por ejemplo `account.move`); el nombre de cada regla de la lista; y la operación que falla (leer).\n4. Para ver qué hace cada regla, andá a Ajustes > Técnico > Seguridad > Reglas de registro. Buscala por nombre y mirá el modelo, el dominio y los permisos marcados (lectura, escritura, etc.).\n5. Si el cuadro no muestra el detalle, el servidor lo registra en el log con el mismo error. No verifiqué en qué versión se muestran las reglas solo en modo desarrollador.\n\n**Lo que ya podés descartar con tu material**\n- Si la regla nombrada es de `account_multi_store` (sucursal), hay una contradicción. Esas reglas tienen `perm_read` en falso y no deberían frenar una lectura. Habría que revisar de nuevo cómo leíste esos datos.\n- Si es «Journal multi-company», tiene sentido. Se evalúa con las compañías activas en el selector de compañías de la sesión. Comparalo con lo que el usuario tiene permitido y con lo que tenía seleccionado en cada pantalla.\n\n**¿Aplica la regla de compañía en un reporte y en el otro no?** No puedo confirmarlo, porque no leí el código de ninguno. Mi hipótesis es esta: los reportes arman sus líneas con consultas directas a la base, que no pasan por las reglas. Por eso el seguimiento puede *listar* facturas que después el usuario no puede *abrir*. La diferencia entre los dos reportes puede ser el contexto con el que abren el asiento, como las compañías activas. Es una hipótesis y no la verifiqué. Para probarla, abrí el mismo asiento desde el libro mayor y desde el seguimiento, con el mismo usuario y la misma selección de compañías.\n\n**Qué decirle al cliente**\n- Si el registro pertenece a una compañía o sucursal que el usuario no tiene, el permiso hace lo correcto. El defecto sería que el reporte de seguimiento le muestre ese comprobante.\n- Si el registro sí es suyo y la regla lo bloquea igual, es un error de configuración o de migración a corregir.\n- Mientras no tengas el texto del error, mantené el mensaje anterior: «Pudimos reproducir el error. Estamos identificando qué permiso lo genera y todavía no confirmamos si es el comportamiento esperado».\n\nPegame el texto completo del error y te digo en cuál de los dos casos estás.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12176,
+  "cache_read_input_tokens": 17837,
+  "output_tokens": 3081,
+  "output_tokens_details": {
+   "thinking_tokens": 1958
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12176,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3081,
+    "cache_read_input_tokens": 17837,
+    "cache_creation_input_tokens": 12176,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12176
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "f969c4a166",
+  "persona": "actualizacion"
+ }
+}

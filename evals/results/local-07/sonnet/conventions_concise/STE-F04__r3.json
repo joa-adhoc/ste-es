@@ -1,0 +1,47 @@
+{
+ "case": "STE-F04",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**No daría por bueno que el error sea correcto.** Según el propio módulo, tener solo la sucursal Norte no impide *leer* lo de Sur, solo publicarlo o modificarlo:\n\n- Las reglas de sucursal sobre diarios, asientos y pagos tienen `perm_read` = False.\n- La ayuda de `store_id` dice que los usuarios de otra sucursal «solo pueden ver los registros de este diario, pero no pueden publicar ni modificar asientos».\n- Las reglas de `account_journal_security` no deberían aplicar, porque ningún diario de venta tiene usuarios cargados.\n\nAsí que el criterio que se buscó es **«ve, pero no toca»**, y que lo vea en el libro mayor es coherente con eso.\n\n**De dónde puede venir la confusión:** `account_multi_store` además sobrescribe `account.journal._search` y le oculta al usuario los diarios de otras sucursales en las búsquedas. Eso no es una regla de permiso y por sí solo no explica un «no tiene permiso para leer», pero sí puede hacer que una pantalla muestre cosas distintas que otra. Que sea la causa del reporte de seguimiento o del error es una hipótesis: no se leyó el código.\n\n**Lo que falta para cerrarlo:**\n1. El texto completo del error, con modo desarrollador activado, y el traceback. Importan el modelo, el registro y las reglas que nombra; puede que no sea el diario ni una regla de las que miramos.\n2. Con eso, leer qué hace «Ver asientos» y cómo arma las facturas el reporte de seguimiento.\n3. Comparar con la 16 solo si hace falta. Que ahí los permisos fueran más livianos hoy no está verificado.\n\n**Sobre unificar:** yo mantendría «ve, pero no toca» y corregiría la pantalla que lo rompe. «Si no ve, que no vea en ningún lado» es cambiar el diseño: el módulo evitó a propósito restringir la lectura de diarios porque genera errores en cualquier lugar que use un campo relacionado con el diario. Si el cliente quiere que Norte no vea nada de Sur, es un pedido nuevo y conviene confirmarlo con él antes de tocar permisos.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11114,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2164,
+  "output_tokens_details": {
+   "thinking_tokens": 1385
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11114,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2164,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11114,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11114
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

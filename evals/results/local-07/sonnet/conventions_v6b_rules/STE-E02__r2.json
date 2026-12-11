@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**Tenés que tocar el backend sí o sí**, para guardar y devolver las traducciones. Lo que puede quedar solo en el cliente es la elección del idioma, si la descripción únicamente se muestra en la SPA.\n\n**Antes de empezar**, revisá dos cosas. Respondo desde tu documento, sin haber mirado el código.\n\n- **Si ya está hecho en parte:** el documento cita `0201_platform_connectors_description_i18n.sql`. Si tus conectores son `platform_connectors`, la columna ya existiría.\n- **Quién lee la descripción:** si entra a un prompt, a un mail o sale por MCP, el backend además tiene que elegir el idioma.\n\n```bash\nls supabase/migrations | grep -i connector\ngrep -rnE \"platform_connectors|description_i18n\" --include=*.py --include=*.ts --include=*.tsx .\n```\n\n## Pasos\n\n**1. Migración** (solo si falta la columna). La columna `description` queda como está.\n\n```sql\nALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n```\n\n**2. API**, con las funciones de `tuqui_core/i18n.py`:\n- Al escribir, pasá el mapa por `normalize_i18n_keys`.\n- Al leer, pasalo por `decode_i18n`.\n- Devolvé `description_i18n` completo junto con `description`, sin filtrar por idioma.\n\n**3. Front**, en cada card o listado que muestre la descripción:\n\n```ts\nlocalizedField(row.description_i18n, row.description, i18n.language)\n```\n\n**4. Editor del panel de admin:** poné dos campos, ES y EN. Al guardar, mandá solo las claves no vacías en `description_i18n`, y `description = es || en`. Tomá de ejemplo `AdminAgentEditorPage.tsx:95-115`.\n\nCuidado con los registros viejos. Si ES aparece vacío y alguien carga solo EN, se pisa el texto original de `description`. Para evitarlo, precargá ES con `description` cuando no haya mapa (suponiendo que hoy está en español).\n\n**5. Solo si hay prompt, mail o MCP:**\n- Obtené el idioma con `resolve_response_language(workspace_id, user_id)`, no con `Accept-Language`.\n- Resolvé en este orden: idioma exacto → `en` → `description`.\n- Si la SPA recibe el texto ya resuelto por el server, sumá el idioma al `queryKey` de react-query.\n\n## Cómo probarlo\n- Con ES y EN cargados, cambiá el idioma y mirá que cambie la descripción.\n- Con un registro viejo, sin mapa, tiene que verse `description`.\n- Con solo EN cargado, un usuario en español tiene que ver el texto en inglés.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11418,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1945,
+  "output_tokens_details": {
+   "thinking_tokens": 978
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11418,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1945,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11418,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11418
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

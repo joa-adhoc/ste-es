@@ -1,0 +1,47 @@
+{
+ "case": "STE-E07",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La forma correcta es correr todo desde la raíz con `make`, y poner la expresión de `-k` entre comillas dobles, dentro de comillas simples:\n\n```bash\nmake test ARGS='-k \"a or b\"'\n```\n\n- **`pytest` desde la raíz:** la configuración de la suite está en `tuqui_core/pyproject.toml` y desde la raíz pytest no la lee. Por eso el `conftest.py` de la raíz corta la ejecución con un mensaje, que probablemente sea el error raro que viste. Si me lo pegás, lo confirmo.\n- **`-k a or b`:** `ARGS` se copia tal cual en la receta, así que pytest recibe `a` como expresión y `or` y `b` como archivos. Las comillas dobles internas mantienen junto `a or b`.\n\nEse error de `or` sale si escribiste `ARGS='-k a or b'`. Sin ninguna comilla, como figura en tu mensaje, `make` tomaría `a`, `or` y `b` como targets propios y fallaría distinto. El texto que pasaste lo explica mal en ese punto.\n\nPara otros casos:\n\n```bash\nmake test                                      # todos los unit tests, como en CI\nmake test ARGS=\"tests/test_rls.py -k policy\"   # un subconjunto; paths relativos a tuqui_core/\n```\n\nSi necesitás `pytest` directo, hacé antes `cd tuqui_core`. Si el test lee variables de entorno directamente, cargá también `.env.test`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11055,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 962,
+  "output_tokens_details": {
+   "thinking_tokens": 447
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11055,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 962,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11055,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11055
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

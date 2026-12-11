@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Mi PR trae la columna nueva, el DROP de `members.lang` y el código, todo junto. ¿El tren separa el DROP solo y lo deja para el martes, o tengo que sacarlo de staging antes del jueves a las 9? Si hay que sacarlo, ¿cómo lo hago (revert y PR aparte)?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Mi PR trae la columna nueva y el DROP juntos: ¿tengo que sacar el DROP de staging sí o sí antes del jueves a las 9, o el tren ya lo posterga solo? Si hay que sacarlo, ¿cómo lo hago (revert y PR aparte) y qué hago con la copia de datos de `lang` a `locale`?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Mi PR trae la columna nueva y el DROP juntos: ¿el tren separa el DROP solo o tengo que sacarlo yo de staging antes del jueves a las 9? Si me toca a mí, ¿cómo lo hago (revert y dos PRs nuevos) y quién me confirma que no hay un mecanismo que lo postergue?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "Mi PR trae la columna nueva y el DROP juntos: ¿tengo que sacar el DROP de staging sí o sí antes del jueves a las 9, o el tren ya lo posterga solo? Si hay que sacarlo, ¿cómo lo hago (revert y PR aparte) y qué hago con la copia de datos de `lang` a `locale`?",
+ "followup_answer": "**Sí, sacalo antes del jueves a las 9.** El extracto da la regla, pero no dice que el tren la haga cumplir. Salvo que veas en `release-train.yml` un paso que frene los `DROP`, asumí que sale junto con el código.\n\n**Antes que nada:** a mí me figura que hoy es viernes 11/12. Si mergeaste el miércoles 9, fijate qué llegó a `main` y si el `DROP` corrió en prod. Si corrió, no sigas estos pasos: hay que ver cómo recuperar los datos de `lang`.\n\n**Cómo sacarlo**\n\nNo reviertas todo el PR, porque la columna y el código sí tienen que salir el jueves.\n\n1. **PR chico a staging, antes del jueves:** sacá solo el `DROP` y dejá `locale`, el código y la copia de datos.\n2. **PR aparte con el `DROP`:** mergealo después de confirmar que el tren del jueves salió, y antes del martes a las 9. Si el jueves se saltea por CI rojo y ya lo mergeaste, vuelven a viajar juntos.\n\nAntes del paso 1, revisá dos cosas:\n\n- **Staging:** si la migración ya corrió ahí, `lang` ya no existe y borrar el archivo no la recupera. Puede que tengas que recrearla a mano y darle un nombre o número nuevo a la migración del `DROP` para que vuelva a correr.\n- **Inserts:** si `lang` es `NOT NULL` sin valor por defecto, el código nuevo que ya no la escribe va a fallar mientras la columna exista. Hay que quitarle esa restricción en el primer tren.\n\n**Copia de datos**\n\n- **Jueves:** junto con el alta de `locale`, `UPDATE members SET locale = lang WHERE locale IS NULL;`. Si `locale` usa otro formato (`es_AR` en vez de `es`), convertilo ahí.\n- **Martes:** repetí ese `UPDATE` justo antes del `DROP`, para las filas que la versión vieja haya creado durante el deploy.\n- **Lo que no cubre:** si la versión vieja *cambia* `lang` en una fila ya copiada, ese cambio se pierde. Si importa, hace falta escribir en las dos columnas o un trigger desde antes de la copia.\n\nSi `locale` tiene un valor por defecto, el filtro `IS NULL` no sirve y hay que cambiarlo. No vi tu migración ni el workflow; si me pasás los dos, lo confirmo.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11080,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2049,
+  "output_tokens_details": {
+   "thinking_tokens": 1174
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11080,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2049,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11080,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11080
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "4c3d960820"
+ }
+}

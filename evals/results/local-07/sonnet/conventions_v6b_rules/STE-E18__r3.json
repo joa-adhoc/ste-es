@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El modelo guarda la memoria, cada turno inyecta solo un encabezado en el prompt y el texto completo se lee a pedido. Cuando hay muchas, actúan un tope de cantidad y otro de tamaño. Esto sale de tu material; no lo verifiqué contra el código.\n\n**Ciclo de vida**\n\n1. **Guardado.** La memoria queda en uno de dos alcances: usuario (personal) o workspace (compartida con el equipo).\n2. **Inyección en cada turno.** `_load_chat_setup` (en `tuqui_core/chat/agent.py`) arma dos bloques, workspace y usuario. Van después de `CURRENT USER` y antes del bloque del proyecto.\n3. **Encabezado.** Cada memoria entra con su título y su resumen. Sin resumen, entran hasta 250 caracteres del cuerpo; si el cuerpo es más largo, se marca `[read]`.\n4. **Lectura a pedido.** Si el modelo necesita el texto completo de una `[read]`, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas**\n\n- **Tope de cantidad:** son 50 por usuario y 50 por workspace. Al guardar la 51, el sistema borra la más vieja de ese alcance en la misma transacción. La respuesta de la tool le avisa al modelo.\n- **Tope de tamaño:** si los encabezados superan 12.000 caracteres (unos 3K tokens), rapidfuzz los compara con tu mensaje actual. Solo entran los más parecidos.\n\n**Consecuencias a tener en cuenta**\n\n- **Se borra por antigüedad, no por uso.** Una memoria vieja pero muy consultada se pierde igual.\n- **El borrado es silencioso.** El material solo dice que se entera el modelo, no que se le avise a la persona.\n- **Una memoria puede existir y no entrar en un turno.** rapidfuzz compara texto, no significado. Si preguntás con otras palabras, la relevante puede quedar afuera.\n- **El recorte puede ser habitual.** El material estima ~3K tokens para 50 memorias, pero entre los dos alcances puede haber 100. Con encabezados largos, serían unos 25.000 caracteres, el doble del límite.\n\n**Lo que el material no aclara**\n\n- Si el límite de 12.000 es para los dos bloques juntos o para cada uno.\n- Si editar una memoria cambia su `created_at`, y por lo tanto su turno de borrado.\n- Si el modelo tiene cómo buscar o listar las memorias que quedaron afuera.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10947,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1249,
+  "output_tokens_details": {
+   "thinking_tokens": 349
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10947,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1249,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10947,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10947
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

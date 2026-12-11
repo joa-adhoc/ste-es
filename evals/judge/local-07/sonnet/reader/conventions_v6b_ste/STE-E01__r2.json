@@ -1,0 +1,70 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Dijiste que si edito una migración ya aplicada sin renombrarla el cambio no se vuelve a aplicar en staging, pero eso lo deducís vos. ¿Cómo se corrige entonces una migración que ya corrió en el preview: se crea una migración nueva, se renombra, o hay otro procedimiento? Y confirmame si el test de RLS va en tests/test_rls.py o en tuqui_core/tests/test_rls.py.",
+   "reason": "La respuesta cubre bien los requisitos (idempotencia, RLS con policy, test de aislamiento, modelo Pydantic) y da el SQL. Pero deja abierto cómo corregir una migración ya aplicada en staging (es una deducción, no un dato confirmado) y la ruta exacta del test (dos variantes sin verificar)."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Dos cosas no me cierran: 1) ¿Si edito una migración ya aplicada sin renombrarla, el cambio no se reaplica en staging, y cuál es entonces el procedimiento correcto para corregirla (nueva migración, rollback)? 2) ¿Cuál es la ruta real del test de aislamiento, `tests/test_rls.py` o `tuqui_core/tests/test_rls.py`, y qué formato/ubicación tiene el modelo Pydantic?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Dijiste que editar el archivo sin renombrarlo no se vuelve a aplicar en staging, pero también que el PR preview corre la migración contra staging apenas abro el PR. Si me equivoco en la migración después de abrir el PR, ¿cuál es el procedimiento exacto para corregirla (nueva migración, rollback, otra cosa)? Y confirmame si el test es tuqui_core/tests/test_rls.py o tests/test_rls.py.",
+   "needs_followup_reason": null
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "Dijiste que si edito una migración ya aplicada sin renombrarla el cambio no se vuelve a aplicar en staging, pero eso lo deducís vos. ¿Cómo se corrige entonces una migración que ya corrió en el preview: se crea una migración nueva, se renombra, o hay otro procedimiento? Y confirmame si el test de RLS va en tests/test_rls.py o en tuqui_core/tests/test_rls.py.",
+ "followup_answer": "No sé cómo se corrige. El material no lo dice, así que no te lo puedo confirmar.\n\n**Lo que dice el material**\n- El preview aplica la migración en la base de staging al abrir el PR.\n- Si renombrás el archivo, se vuelve a aplicar, porque el registro es por nombre de archivo.\n- Remite a [`docs/infra-ci-cd.md`](./docs/infra-ci-cd.md#un-pr-preview-escribe-en-la-base-de-staging) para las consecuencias completas. Ahí debería estar el procedimiento, pero no lo tengo y esta sesión no está en el repo de tuqui.\n\n**Lo que no está en el material**\n- No dice si hay que crear una migración nueva, ni si hay un procedimiento aparte.\n- Tampoco dice qué pasa si editás el archivo sin renombrarlo. Eso era deducción mía por el registro por nombre.\n\n**Mi deducción, sin verificar**\n- Como las sentencias son `IF NOT EXISTS`, un renombre no cambia una tabla o policy que ya existe en staging. Corregir ahí probablemente pide una migración nueva con `ALTER`, o limpiar lo que quedó en staging.\n- No lo tomes como regla. Leé esa sección de `docs/infra-ci-cd.md` o preguntale al equipo de infra antes de tocar algo ya aplicado.\n\n**Ruta del test**\n- No puedo confirmarlo. El material usa las dos rutas.\n- El paso a paso de \"Cómo agregar una tabla nueva\" dice `tuqui_core/tests/test_rls.py`. Probablemente `tests/test_rls.py` sea la misma ruta, escrita relativa al paquete.\n- Para cerrarlo, en el repo corré `find . -name test_rls.py`. Si aparece un solo archivo, ahí va el test.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12315,
+  "cache_read_input_tokens": 17837,
+  "output_tokens": 1101,
+  "output_tokens_details": {
+   "thinking_tokens": 456
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12315,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1101,
+    "cache_read_input_tokens": 17837,
+    "cache_creation_input_tokens": 12315,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12315
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "10417a459a"
+ }
+}

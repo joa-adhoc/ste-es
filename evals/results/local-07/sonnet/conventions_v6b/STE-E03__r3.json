@@ -1,0 +1,47 @@
+{
+ "case": "STE-E03",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Corré `make worktree-setup` y, **antes de instalar nada**, sacá los dos links que tu branch necesita distintos, así no escribís sobre el clone principal. Desde la raíz del worktree:\n\n```bash\nmake worktree-setup\n\n# sacan solo los links (sin -r y sin barra final)\nrm tuqui_core/.venv\nrm web/node_modules\n\nmake install             # arma un venv propio para este worktree\n(cd web && npm ci)\n```\n\nDespués, los tests:\n\n```bash\nmake test ARGS=\"tests/<tu_test>.py\"   # path relativo a tuqui_core/\nmake test-web\nmake lint\n```\n\n- **Python:** también podés instalar la dependencia en el venv del clone principal, pero ese venv lo usan todos los worktrees. Por eso te recomiendo uno propio. Nunca corras `make install` con el `.venv` todavía linkeado.\n- **Web:** la guía dice solo \"corré `npm ci`\". Yo borraría antes el link, porque no verifiqué que `npm ci` deje intacto el `node_modules` del clone principal. Si cambiaste `web/package.json` y no actualizaste `web/package-lock.json`, `npm ci` falla: en ese caso corré `npm install` dentro de `web/`, ya sin el link, y commiteá el lock.\n- **`make install`:** no vi qué hace el target por dentro. Si además instala paquetes de Node, mirá que no escriba en el `node_modules` de la raíz, que sigue linkeado.\n- **Suite completa:** dejásela al CI. Si estás en un workspace de Tuqui Work, tampoco armes ahí el venv ni el `node_modules` propios, porque no sobra memoria ni disco: pusheá y mirá `gh pr checks`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10928,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1648,
+  "output_tokens_details": {
+   "thinking_tokens": 1044
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10928,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1648,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10928,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10928
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

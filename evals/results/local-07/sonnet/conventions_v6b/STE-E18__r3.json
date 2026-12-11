@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Una memoria se guarda en un alcance (la persona o el workspace), en cada turno entra al prompt resumida, y se borra cuando su alcance se llena y es la más vieja.\n\n1. **Guardado.** El modelo la crea como memoria personal o del workspace, compartida con el equipo. El material no detalla esta llamada; solo muestra `manage_memory` para leer.\n2. **Límite.** Hay un máximo de 50 por persona y 50 por workspace. Al entrar la número 51, en la misma transacción se borra la más antigua según `created_at`. El modelo se entera por la respuesta de la tool.\n3. **Entrada al prompt.** En cada turno, `_load_chat_setup` las inyecta después del bloque `CURRENT USER` y antes del bloque del proyecto: primero las del workspace y después las personales.\n4. **Qué se ve de cada una.** Solo el encabezado: el título más el `summary`, o, si no tiene, hasta 250 caracteres del cuerpo. Si el cuerpo es más largo y no hay `summary`, termina en `[read]`.\n5. **Lectura completa.** Si el modelo necesita el resto, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas** actúan dos límites distintos:\n\n| Límite | Cuándo actúa | Qué hace | ¿Se pierde la memoria? |\n|---|---|---|---|\n| 50 por alcance | Al guardar | Borra la más antigua | Sí |\n| 12.000 caracteres de encabezados (unos 3K tokens) | Al armar el prompt | `rapidfuzz` las puntúa contra el mensaje actual y entran las mejores | No, solo queda afuera en ese turno |\n\nTres consecuencias que infiero del diseño (no las probé en el código):\n\n- **Se borra por antigüedad, no por uso.** Una memoria vieja que se consulta todo el tiempo se pierde antes que una reciente que no sirve.\n- **Lo que queda afuera del presupuesto es invisible.** El modelo no ve ni el encabezado, así que no sabe que puede leerla. Como `rapidfuzz` compara texto y no significado, una memoria pertinente escrita con otras palabras puede no entrar.\n- **El presupuesto puede saltar antes de lo que parece.** Los ~3K tokens están calculados para 50 memorias, pero entre los dos alcances puede haber 100.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10900,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1448,
+  "output_tokens_details": {
+   "thinking_tokens": 608
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10900,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1448,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10900,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10900
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

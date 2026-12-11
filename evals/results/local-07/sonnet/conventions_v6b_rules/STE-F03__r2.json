@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Odoo no intenta borrar la recepción WH/IN/00098 (412). Intenta borrar una recepción vacía que crea en ese mismo intento de confirmar, y `stock_ux` no lo deja.\n\n**Qué pasa**\n1. El 11/11 se confirmó la orden, se recibieron las 2 unidades y después se canceló y se pasó a borrador.\n2. Al reconfirmar, Odoo crea una recepción nueva. Infiero que queda sin movimientos porque las 2 unidades ya están recibidas.\n3. Odoo intenta borrarla, y el bloqueo de «Recepciones» lo impide aunque esté en borrador.\n4. El error deshace toda la operación. Por eso 415 y 416 no existen y el número cambia en cada intento.\n\n**Cómo regularizar** (probalo primero en una copia de la base)\n1. En Inventario → Configuración → Tipos de operaciones → «Recepciones», desmarcá «Bloquear eliminación de traslados».\n2. Confirmá P00231. Si pide aprobación, aprobala.\n3. Volvé a marcar la opción enseguida.\n4. Verificá en la orden:\n   - Quedó en «Orden de compra».\n   - La única recepción es WH/IN/00098, sin ninguna pendiente.\n   - Sigue con 2 recibidas y 2 facturadas.\n   - BILL/2026/11/0007 sigue contabilizada.\n\nNo canceles ni devuelvas la recepción, no toques la factura y no cambies la cantidad de la línea. Cualquiera de esas acciones puede desajustar el stock o la contabilidad.\n\n**Falla a corregir en `stock_ux`:** el bloqueo no debería frenar el borrado de un traslado en borrador y sin movimientos, creado por la propia confirmación. Sin ese cambio, el problema se repite al reconfirmar órdenes ya recibidas por completo.\n\n**Sin verificar**\n- No probé los pasos ni leí el código que arma los movimientos de la recepción.\n- No sé por qué Odoo dejó cancelar una orden con la recepción hecha. Conviene revisarlo aparte.\n- `tuqui-adhoc` no está disponible en esta sesión, así que usé solo tu material, sin las reglas de la empresa. Para darlo de alta, usá `adhoc-way-guide`.\n\n**Respuesta sugerida para el cliente**\n> La recepción WH/IN/00098 y la factura no corren riesgo: el error frena la confirmación y no cambia nada. Aparece porque la orden se canceló y volvió a borrador después de recibir la mercadería. Vamos a probar la solución en una copia de su base y luego les confirmamos cuándo aplicarla. Mientras tanto, no modifiquen la orden, la recepción ni la factura.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11245,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2883,
+  "output_tokens_details": {
+   "thinking_tokens": 1913
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11245,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2883,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11245,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11245
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

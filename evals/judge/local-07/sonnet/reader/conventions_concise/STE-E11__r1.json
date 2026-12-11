@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿El environment de prod en Railway tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no sabés, ¿dónde lo verifico? Y si falta, ¿lo agrego antes de mergear a `main`?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿El environment de prod en Railway tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no sabés, ¿dónde lo verifico antes de mergear a `main`?"
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿El environment de prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo sabés, ¿dónde o con qué comando lo verifico antes de mergear a `main`? Y si no está y el deploy saltea la migración, ¿cómo la aplico después?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "dato",
+ "followup": "¿El environment de prod en Railway tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no sabés, ¿dónde lo verifico? Y si falta, ¿lo agrego antes de mergear a `main`?",
+ "followup_answer": "**No lo sé:** el material no dice qué variables tiene prod, y no lo verifiqué.\n\n**Dónde mirarlo:** en Railway, en el proyecto, environment de producción, servicio que corre la migración, pestaña **Variables**. Con la CLI, filtrando para no imprimir otros secretos:\n\n```bash\nrailway variables --environment production --service <servicio> --kv | grep '^MIGRATIONS_ALLOW_DESTRUCTIVE='\n```\n\nConfirmá el nombre del environment y del servicio. Si no devuelve nada, revisá que el comando no haya fallado antes de concluir que falta. Que staging o tu preview tengan el flag no dice nada de prod.\n\n**Si falta, no lo agregues por tu cuenta; preguntale antes a quien administra prod.**\n- El flag no vale solo para tu migración: habilita en prod todas las destructivas marcadas, incluidas las que hayan quedado salteadas, y las futuras.\n- Puede faltar a propósito, por ejemplo si los drops en prod se hacen a mano. No sé si es el caso.\n- Cambiar variables en Railway puede disparar un redeploy de prod.\n\nSi se acuerda agregarlo, hacelo antes del merge a `main`, así el deploy ya lo encuentra. Si mergeás sin el flag, la migración se saltea sin registrarse: la columna sigue ahí y se aplica en un deploy posterior que sí lo tenga. Por eso tu código nuevo tiene que funcionar también con la columna presente.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11750,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1069,
+  "output_tokens_details": {
+   "thinking_tokens": 539
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11750,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1069,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11750,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11750
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "f4c0d7d53c"
+ }
+}

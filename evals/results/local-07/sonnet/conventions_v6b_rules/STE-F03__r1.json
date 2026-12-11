@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**El 415 y el 416 no son la recepción de la mercadería.** Son recepciones vacías que Odoo crea al confirmar e intenta borrar en el momento. La 412 (WH/IN/00098) no es la que se quiere eliminar.\n\n**Por qué pasa**\n1. El 11/11 la orden se confirmó, se recibió, se canceló (13:26) y volvió a borrador (13:27). La recepción y la factura quedaron vigentes.\n2. Al reconfirmar, Odoo estándar crea una recepción nueva. Como las 2 unidades ya figuran recibidas, queda sin movimientos y la borra.\n3. `stock_ux` bloquea ese borrado porque «Recepciones» tiene activado «Bloquear eliminación de traslados».\n4. El error deshace toda la operación. Por eso 415 y 416 no existen, y el número cambia en cada intento.\n\n**Cómo regularizar** (primero en una copia de la base)\n1. En Inventario → Configuración → Tipos de operación → «Recepciones», desmarcar «Bloquear eliminación de traslados».\n2. Confirmar P00231.\n3. Volver a marcar la opción enseguida, porque mientras tanto las recepciones quedan sin esa protección.\n4. Revisar que la orden tenga solo WH/IN/00098, con 2 recibidas y 2 facturadas, y que la factura siga contabilizada.\n\nSegún el código descripto, esto no mueve stock ni toca la factura. La fecha de confirmación de la orden probablemente pase a ser la del día en que se reconfirme.\n\nNo conviene duplicar la orden, devolver la mercadería ni rehacer la factura: nada de eso hace falta y puede desajustar stock o contabilidad.\n\n**Corrección de fondo:** `stock_ux` no debería bloquear el borrado de la recepción vacía que genera la propia confirmación. Propongo exceptuar solo ese caso, sin habilitar el borrado manual, y cubrirlo con un test: confirmar, recibir, cancelar, pasar a borrador y reconfirmar.\n\n**Respuesta sugerida para el cliente**\n> La recepción WH/IN/00098 y la factura están bien. El error aparece porque, al volver a confirmar, el sistema genera una recepción vacía y la protección contra borrado de traslados le impide descartarla. Vamos a probar la solución en una copia y después les coordinamos un momento para aplicarla.\n\n**Sin verificar**\n- No reproduje el caso ni leí el código; el análisis sale del material que pasaste. No cambié nada en la base.\n- Falta saber cómo se pudo cancelar la orden con la recepción hecha y la factura contabilizada. Hay que leer la cancelación en `purchase_stock` y en los módulos instalados; puede ser un segundo error.\n- No tengo `tuqui-adhoc` disponible en esta sesión, así que no consulté el ticket ni las reglas de la empresa. Si querés, te guío para darlo de alta.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11249,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3067,
+  "output_tokens_details": {
+   "thinking_tokens": 2030
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11249,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3067,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11249,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11249
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

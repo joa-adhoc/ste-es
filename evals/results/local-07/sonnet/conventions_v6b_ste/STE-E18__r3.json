@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Una memoria se guarda en un alcance (tu usuario o el workspace), entra resumida al system prompt de cada turno y se borra cuando es la más vieja y llega una que supera el cupo de 50.\n\n1. **Se guarda.** El modelo la agrega en uno de los dos alcances: personal o compartida con el equipo. El material no dice cuándo decide guardar ni con qué llamada.\n2. **Se aplica el cupo.** Si es la número 51 de ese alcance, en la misma transacción se borra la de `created_at` más viejo. El modelo se entera por la respuesta de la tool; no está previsto avisarle a la persona.\n3. **Entra al prompt en cada turno.** Va después del bloque `CURRENT USER` y antes del de proyecto, primero las del workspace y después las tuyas. De cada una va el título más:\n   - el resumen, si tiene;\n   - si no, hasta 250 caracteres del cuerpo, con `[read]` si quedó cortado.\n4. **Se lee completa solo si hace falta.** El modelo llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas** actúan dos límites distintos:\n\n| Límite | Cuándo actúa | Qué hace | ¿Se pierde la memoria? |\n|---|---|---|---|\n| Cupo de 50 por alcance | Al guardar | Borra la más vieja | Sí |\n| Presupuesto de 12.000 caracteres (~3K tokens) | Al armar el prompt | Compara los encabezados con tu mensaje (rapidfuzz) y deja los más parecidos | No, solo queda afuera en ese turno |\n\n**Cosas a tener en cuenta del diseño:**\n\n- **Se borra por antigüedad, no por uso.** Una regla importante y vieja puede desaparecer aunque se consulte seguido.\n- **El filtro compara texto, no significado.** Una memoria relevante escrita con otras palabras puede quedar afuera.\n- **El tope de ~3K tokens depende del presupuesto, no de la carga en dos niveles.** El texto lo plantea para 50 memorias, pero con los dos alcances llenos puede haber 100. Con 250 caracteres cada una, son unos 25.000 caracteres antes de sumar títulos e ids.\n- **Con resumen no hay marca `[read]`.** Según la regla escrita, el modelo no recibe señal de que el cuerpo tiene más.\n\nTodo esto sale del texto que pegaste; no lo contrasté con el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10931,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1290,
+  "output_tokens_details": {
+   "thinking_tokens": 422
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10931,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1290,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10931,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10931
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

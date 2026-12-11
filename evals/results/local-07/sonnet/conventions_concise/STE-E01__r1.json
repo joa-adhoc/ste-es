@@ -1,0 +1,47 @@
+{
+ "case": "STE-E01",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Necesitás una migración idempotente con RLS y su policy, un test de aislamiento y un modelo Pydantic.\n\n**Ojo antes de abrir el PR:** el preview corre tu migración contra **la misma base de staging**, no contra una copia. Revisala antes de pushear y mirá `docs/infra-ci-cd.md`, sección \"un PR preview escribe en la base de staging\".\n\n**Pasos**\n1. `supabase migration new <nombre>`, que va en `supabase/migrations/NNNN_descripcion.sql`.\n2. Escribí la migración (abajo).\n3. Agregá el test de aislamiento en `tuqui_core/tests/test_rls.py`.\n4. Creá el modelo Pydantic.\n\n**La migración** (`mi_tabla` y sus columnas son de ejemplo):\n\n```sql\nCREATE TABLE IF NOT EXISTS mi_tabla (\n    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id uuid NOT NULL\n    -- your columns\n);\n\n-- only if you need indexes\nCREATE INDEX IF NOT EXISTS mi_tabla_workspace_id_idx\n    ON mi_tabla (workspace_id);\n\nALTER TABLE mi_tabla ENABLE ROW LEVEL SECURITY;\n\nDO $$\nBEGIN\n    IF NOT EXISTS (\n        SELECT 1 FROM pg_policies\n        WHERE schemaname = 'public'\n          AND tablename = 'mi_tabla'\n          AND policyname = 'mi_tabla_workspace_isolation'\n    ) THEN\n        CREATE POLICY mi_tabla_workspace_isolation ON mi_tabla\n            USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n    END IF;\nEND $$;\n```\n\n**Para que no te rebote**\n- Todo tiene que poder correr varias veces sin error.\n- El filtro por `workspace_id` en la aplicación no reemplaza a RLS, que es la defensa principal.\n- El tracking de migraciones es por nombre de archivo, así que renombrarla hace que se aplique de nuevo.\n- De eso deduzco (no lo probé) que si editás el archivo después de que corrió el preview, el cambio no se aplica en staging. Y si lo renombrás, `IF NOT EXISTS` saltea la tabla ya creada. Para cambiarla, usá una migración nueva con `ALTER TABLE`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28830,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1515,
+  "output_tokens_details": {
+   "thinking_tokens": 650
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28830,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1515,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 28830,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28830
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

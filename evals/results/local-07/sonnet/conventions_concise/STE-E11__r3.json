@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Poné esta línea cerca del inicio del archivo SQL:\n\n```sql\n-- destructive: true\n```\n\nCon esa marca, la migración se aplica solo donde hay opt-in. En un deploy de Railway además exige que la rama sea `staging` o `main`.\n\n| Dónde | ¿Se aplica? |\n|---|---|\n| PR env (preview) | **No.** Hereda el flag de staging, pero la rama no es `staging` ni `main`. La saltea sin registrarla. |\n| CI (postgres de los workflows, stack e2e, pytest) | **Sí**, son bases efímeras con opt-in. |\n| Local (`make migrate`) | **No**, la base de desarrollo se comparte entre worktrees. |\n| Deploy de `staging` después del merge | **Sí**, con `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. Ahí queda registrada en `_migrations`. |\n| Prod (deploy de `main`) | **Sí, solo si prod tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`.** |\n\nA tener en cuenta:\n\n- **Prod:** el material no dice que prod tenga el flag. Confirmalo antes de mergear, porque sin él se saltea y la columna queda.\n- **Sin la marca:** el preview del PR dropea la columna en la base de staging y rompe el código anterior que sigue corriendo ahí.\n- **Preview:** corre tu código nuevo con la columna todavía presente. Si la columna es `NOT NULL` sin default y tu código deja de escribirla, los inserts van a fallar (esto lo infiero yo, no está en el material).\n- **Archivo mixto:** si en el mismo archivo agregás algo que tu código necesita, tampoco se aplica en el preview. Separalo en una migración aditiva sin marca.\n\nEsto sale de la documentación que pegaste; no lo verifiqué contra `migrate.py` ni la configuración de Railway.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11015,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1329,
+  "output_tokens_details": {
+   "thinking_tokens": 645
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11015,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1329,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11015,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11015
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

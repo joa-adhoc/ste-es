@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Poné `-- destructive: true` cerca del inicio del archivo. Así tu PR env no dropea la columna en la base de staging, que comparte con el servicio que todavía corre el código viejo.\n\n```sql\n-- destructive: true\nALTER TABLE <tabla> DROP COLUMN <columna>;\n```\n\nEl runner la aplica solo donde está permitido:\n\n| Momento | ¿Se aplica? |\n|---|---|\n| Tu máquina, con `make migrate` | No: la base local se comparte entre worktrees. |\n| CI, e2e y pytest (bases efímeras) | Sí, con `MIGRATIONS_ALLOW_DESTRUCTIVE=1` o `allow_destructive=True`. |\n| PR env de Railway | No, aunque herede el flag de staging, porque la rama no es `staging` ni `main`. La saltea sin registrarla. |\n| Deploy de `staging` o `main` | Sí, si el entorno tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`. Ahí queda registrada en `_migrations`. |\n\n- **Antes de mergear, confirmá que prod tiene el flag.** El material no lo dice. Si falta, el runner saltea la migración y la columna sigue ahí.\n- **En el preview la columna sigue existiendo.** Si es `NOT NULL` sin valor por defecto y tu código nuevo ya no la completa, los inserts van a fallar ahí.\n- **Separá los cambios aditivos en otro archivo.** Sin el marker, el preview los aplica a la base de staging. Si van junto con el drop, se saltean con él.\n\nMe basé solo en el texto que pegaste; no revisé `migrate.py` ni la configuración de Railway.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11254,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1360,
+  "output_tokens_details": {
+   "thinking_tokens": 757
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11254,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1360,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11254,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11254
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

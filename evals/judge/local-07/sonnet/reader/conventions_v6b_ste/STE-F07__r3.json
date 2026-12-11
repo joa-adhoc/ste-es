@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "¿Me mostrás un caso completo con un recibo de la base de prueba? Quiero ver paso a paso desde qué pantalla se importa y de dónde saco, mirando Odoo, cada valor en mayúsculas (ID_APUNTE, ID_METODO, ID_IMPUESTO, DIARIO), con una fila ya llena como quedaría. Y decime qué columna del archivo corresponde a cada campo de la pantalla, porque con los nombres técnicos no sé qué estoy completando."
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás las columnas en criollo? Necesito una tabla que diga, para cada una, a qué campo de la pantalla corresponde, si es obligatoria y qué pongo ahí, con una fila completa de ejemplo. En particular, no entiendo cómo sacar paso a paso el ID_APUNTE, el ID_METODO y el ID_IMPUESTO (qué es un «identificador externo» o un «apunte»). Y en pagos a proveedores, ¿dejo las columnas de retención o las borro?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "ejemplo",
+   "followup": "¿Me mostrás un ejemplo completo, desde la pantalla, de cómo saco los valores de ID_APUNTE, ID_METODO e ID_IMPUESTO? Decime qué menú abro, qué filtro, qué columna exporto y cómo queda una fila ya completa (qué va en DIARIO, BANCO y demás), porque con los nombres técnicos solos no sé qué poner."
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": false,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "ejemplo",
+ "followup": "¿Me mostrás un caso completo con un recibo de la base de prueba? Quiero ver paso a paso desde qué pantalla se importa y de dónde saco, mirando Odoo, cada valor en mayúsculas (ID_APUNTE, ID_METODO, ID_IMPUESTO, DIARIO), con una fila ya llena como quedaría. Y decime qué columna del archivo corresponde a cada campo de la pantalla, porque con los nombres técnicos no sé qué estoy completando.",
+ "followup_answer": "No puedo mostrarte un recibo real, porque en esta sesión no tengo acceso a tu base de prueba. **La fila de abajo es inventada**: sirve para ver la forma, no para importarla. Los nombres de menús y botones son los habituales de Odoo 18 y no los verifiqué en tu base.\n\n**El caso:** el cliente paga una factura de $120.000 con $118.000 por transferencia y $2.000 de retención.\n\n**1. Buscá los valores (en la base de prueba)**\n\nPara exportar: tildá el registro, entrá en **⚙ Acciones › Exportar** y marcá la opción compatible con importación. El identificador sale en la columna `id`.\n\n| Valor | Dónde lo sacás | Ejemplo inventado |\n|---|---|---|\n| `ID_APUNTE` | **Contabilidad › Apuntes contables**: buscá la factura, dejá la línea de la cuenta a cobrar y exportala. Si hay varias cuotas, van todas las que pagás. | `__export__.account_move_line_4521_a1b2` |\n| `ID_METODO` | Exportá un recibo ya cargado con el mismo diario y método, agregando el campo **Método de pago › ID externo**. | `__export__.account_payment_method_line_12_c3d4` |\n| `ID_IMPUESTO` | **Contabilidad › Configuración › Impuestos**: exportá la retención que corresponde. | `__export__.account_tax_87_e5f6` |\n| `DIARIO` | **Contabilidad › Configuración › Diarios**: copiá el nombre exacto, no hace falta exportar. | `Banco` |\n\n**2. Armá el archivo** `recibo_prueba.csv`\n\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id/id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id/id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\ncustomer,inbound,Cliente de Prueba SA,2026-12-11,Banco,__export__.account_payment_method_line_12_c3d4,118000,__export__.account_move_line_4521_a1b2,__export__.account_tax_87_e5f6,0001-00001234,100000,2000\n```\n\n**3. Qué es cada columna**\n\n| Columna | En la pantalla del recibo |\n|---|---|\n| `partner_type`, `payment_type` | No se ven: `customer` e `inbound` indican que es un recibo de cliente |\n| `partner_id` | Cliente |\n| `date` | Fecha |\n| `journal_id` | Diario |\n| `payment_method_line_id/id` | Método de pago |\n| `amount` | Importe |\n| `to_pay_move_line_ids/id` | Deudas (la factura que se salda) |\n| `.../tax_id/id` | Retenciones: Impuesto |\n| `.../name` | Retenciones: Número del certificado |\n| `.../base_amount` | Retenciones: Base |\n| `.../amount` (la de retenciones) | Retenciones: Importe retenido |\n\nEn el archivo de cheques, las columnas `l10n_latam_new_check_ids/...` son la solapa de cheques: `name` es el número, `payment_date` la fecha de pago, `bank_id` el banco, `issuer_vat` el CUIT del emisor y `amount` el importe.\n\n**4. Importá**\n\n1. Entrá en **Contabilidad › Clientes › Recibos** (puede figurar como **Pagos**), en la vista de lista.\n2. Elegí **⚙ › Importar registros** y subí el archivo.\n3. Revisá que cada columna haya quedado asignada a un campo.\n4. Apretá **Probar**. Si no hay errores, apretá **Importar**.\n5. Abrí el borrador y, antes de confirmar, mirá que en deudas esté **solo** esa factura y que haya una sola retención de $2.000.\n6. Confirmá y verificá que la factura figure como pagada.\n\nSi **Probar** da error, pasame el mensaje exacto y la línea de encabezados.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 13249,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 3111,
+  "output_tokens_details": {
+   "thinking_tokens": 1661
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13249,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3111,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 13249,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 13249
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "a1e77b882f",
+  "persona": "consultoria"
+ }
+}

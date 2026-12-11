@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Porque la base de tests local es compartida entre worktrees y la rama del compañero probablemente le cambió el esquema: al correr los tests ahí, el conftest aplicó sus migraciones. Si alguna borra o renombra columnas, tu código sigue buscándolas y salta UndefinedColumnError. Para confirmarlo, se busca la columna del error en las migraciones del otro worktree con grep.",
+  "Correcto, no lo evita. El lock solo evita que dos corridas de tests ocurran a la vez, pero no separa el esquema de la base.",
+  "Usá una base propia en tu worktree: 1) creá el override con `cp -n tuqui_core/.env.test.local.example tuqui_core/.env.test.local` (si ya existe, editalo sin pisarlo); 2) poné ahí el nombre de una base propia siguiendo el ejemplo (si no existe, quizá tengas que crearla antes); 3) armala desde cero con `make migrate-reset`; 4) volvé a correr los tests. Antes del paso 3, confirmá a qué base apunta `make migrate-reset` (mirando el Makefile o con `make -n migrate-reset`), porque la vacía y, si apunta a la compartida, le rompés las pruebas a tu compañero. No uses `npx supabase db reset`, porque aborta por los prefijos de migración repetidos."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "9e566b9f70",
+  "control": "d71584ce60"
+ }
+}

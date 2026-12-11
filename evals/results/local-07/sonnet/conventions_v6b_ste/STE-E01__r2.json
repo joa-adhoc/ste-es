@@ -1,0 +1,47 @@
+{
+ "case": "STE-E01",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Para que no te rebote: la migración tiene que ser **idempotente**, activar **RLS** con su policy y venir con un **test de aislamiento** y un **modelo Pydantic**.\n\n**Pasos**\n\n1. Creá la migración con `supabase migration new <nombre>`. Queda en `supabase/migrations/` y el nombre tiene que ser `NNNN_descripcion.sql`.\n2. Escribí el SQL (abajo).\n3. Agregá el test de aislamiento en `tuqui_core/tests/test_rls.py`.\n4. Creá el modelo Pydantic de la tabla.\n\n**Qué tiene que tener la migración**\n\nLos nombres y columnas son de ejemplo:\n\n```sql\nCREATE TABLE IF NOT EXISTS mi_tabla (\n    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n    workspace_id uuid NOT NULL\n    -- your columns\n);\n\n-- only if you need an index\nCREATE INDEX IF NOT EXISTS mi_tabla_workspace_id_idx ON mi_tabla (workspace_id);\n\nALTER TABLE mi_tabla ENABLE ROW LEVEL SECURITY;\n\nDO $$\nBEGIN\n    IF NOT EXISTS (\n        SELECT 1 FROM pg_policies\n        WHERE schemaname = 'public'\n          AND tablename = 'mi_tabla'\n          AND policyname = 'mi_tabla_workspace_isolation'\n    ) THEN\n        CREATE POLICY mi_tabla_workspace_isolation ON mi_tabla\n            USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n    END IF;\nEND $$;\n```\n\n**Cuidado con staging**\n\n- El preview de tu PR corre la migración **contra la base de staging**, no contra una copia. Se aplica apenas abrís el PR, así que revisala bien antes.\n- El registro de migraciones aplicadas va por nombre de archivo: si la renombrás, se vuelve a ejecutar. Por eso tiene que poder correr varias veces.\n- De eso deduzco que, si editás el archivo sin renombrarlo, el cambio no se vuelve a aplicar en staging. Antes de corregir una migración ya aplicada, mirá [`docs/infra-ci-cd.md`](./docs/infra-ci-cd.md#un-pr-preview-escribe-en-la-base-de-staging).\n\n**En el código de la app:** no confíes solo en un filtro por `workspace_id`. La protección principal es RLS.\n\nEl material nombra el test como `tests/test_rls.py` y como `tuqui_core/tests/test_rls.py`. Entiendo que es el mismo archivo, pero no lo verifiqué en el repo.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11170,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1735,
+  "output_tokens_details": {
+   "thinking_tokens": 774
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11170,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1735,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11170,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11170
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

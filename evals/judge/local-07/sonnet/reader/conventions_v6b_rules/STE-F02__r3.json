@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Qué es «account_ux»? Decímelo como lo vería desde la pantalla: ¿las facturas se envían solas al validarlas? Y en ese caso, ¿qué tengo que probar en la copia de la base, paso a paso, para saber si el usuario interno vuelve a quedar como seguidor después de la regla?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Qué es «account_ux»? ¿Es algo que el cliente tiene instalado o una opción que se ve en pantalla? ¿Cómo compruebo desde Odoo si en su base la factura se envía sola al validar?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Qué es «account_ux» y cómo se ve desde la pantalla? ¿El envío de la factura al validar es algo que tiene este cliente y que puedo comprobar o desactivar yo, o lo tiene que revisar Consultoría al armar la regla?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "aclaracion",
+ "followup": "¿Qué es «account_ux»? Decímelo como lo vería desde la pantalla: ¿las facturas se envían solas al validarlas? Y en ese caso, ¿qué tengo que probar en la copia de la base, paso a paso, para saber si el usuario interno vuelve a quedar como seguidor después de la regla?",
+ "followup_answer": "**Sí: según el material, la factura se manda sola al confirmarla, si su diario de venta tiene una plantilla de correo cargada.** En tu cliente la tienen los cinco diarios electrónicos.\n\n`account_ux` es un módulo de Adhoc con ajustes sobre Contabilidad; no aparece como una app o un menú aparte. En pantalla tocás **Confirmar** y el correo queda en el historial de la factura, sin pasar por **Enviar**. Quien confirmó queda como seguidor. No pude revisar el código del módulo, porque la búsqueda en GitHub pedía aprobación.\n\n**Prueba en la copia**\n\nAntes de empezar, asegurate de que la copia no mande correos reales y de que ARCA esté en modo de prueba.\n\n1. En **Ajustes > Técnico > Reglas de automatización** (con modo desarrollador), creá una regla sobre facturas:\n   - Se dispara cuando el estado pasa a **Publicado**, solo en facturas y notas de crédito de clientes.\n   - Primero **Quitar seguidores** (incluí a Usuario A) y después **Agregar seguidores** (el contacto Administración sin usuario).\n2. Entrá como Usuario A y abrí una factura en borrador de un diario electrónico.\n3. Tocá **Confirmar**.\n4. Recargá la página y mirá los seguidores (el ícono de persona, arriba del historial):\n\n| Qué ves | Qué significa |\n|---|---|\n| El cliente y Administración, y el correo en el historial | La regla aguanta el envío automático. |\n| Además, Usuario A | El envío corrió después de la regla y volvió a sumar a Usuario A. |\n| No hay correo en el historial | La prueba no sirve: revisá la plantilla del diario. |\n\n5. En la misma factura, tocá **Enviar** y volvé a mirar. Espero que Usuario A reaparezca, porque reenviar no cambia el estado y la regla no corre.\n6. Repetí los pasos 2 a 4 con una nota de crédito.\n7. Probá también una factura generada por suscripciones, porque ahí el autor del envío puede ser otro usuario.\n\n**Qué espero:** es probable que falle ya en el paso 4, si la regla corre durante la confirmación y el envío sale después. Es una inferencia que no probé. Si falla, no derivaría la regla así: Consultoría tendría que probar otro disparador, posterior al envío, o evaluar un desarrollo.",
+ "followup_usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 13368,
+  "cache_read_input_tokens": 79316,
+  "output_tokens": 3451,
+  "output_tokens_details": {
+   "thinking_tokens": 2239
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13368,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2697,
+    "cache_read_input_tokens": 31073,
+    "cache_creation_input_tokens": 131,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 131
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "7877ebd4d4",
+  "persona": "soporte"
+ }
+}

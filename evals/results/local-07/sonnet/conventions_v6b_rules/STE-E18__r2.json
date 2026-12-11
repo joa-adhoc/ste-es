@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "El modelo guarda la memoria, y en cada turno entra al prompt solo un encabezado. Si hay muchas, actúan dos límites distintos: uno borra memorias y otro las deja afuera de ese turno.\n\n**Ciclo de vida**\n\n1. **Guardado.** El modelo guarda la memoria en uno de dos alcances: personal (por usuario) o del workspace (compartida con el equipo).\n2. **Inyección en cada turno.** `_load_chat_setup` (en `tuqui_core/chat/agent.py`) la agrega al system prompt, después de `CURRENT USER` y antes del bloque del proyecto. Van en dos listas, workspace y personal.\n3. **Qué entra.** Entra el título más el resumen. Sin resumen, entran hasta 250 caracteres del cuerpo, y si es más largo termina en `[read]`.\n4. **Lectura completa.** Si el modelo necesita todo el contenido de una memoria `[read]`, llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas**\n\n| | Tope de cantidad | Tope de presupuesto |\n|---|---|---|\n| Límite | 50 por usuario y 50 por workspace | 12.000 caracteres de encabezados (unos 3K tokens) |\n| Cuándo actúa | Al guardar la número 51 | Al armar el prompt del turno |\n| Qué sale | La más vieja por `created_at` | Las que menos se parecen al mensaje actual (puntaje con `rapidfuzz`) |\n| ¿Se pierde? | Sí, se borra en la misma transacción | No, solo queda afuera de ese turno |\n\n**Consecuencias a tener en cuenta**\n\n- **El borrado mira antigüedad, no uso.** Una memoria vieja pero importante se borra igual. El modelo se entera por la respuesta de la tool; el material no dice que la persona reciba un aviso.\n- **El presupuesto se puede pasar seguido.** 50 encabezados de 250 caracteres ya suman 12.500, y con los dos alcances llenos serían unos 25.000.\n- **El filtro compara texto.** `rapidfuzz` mide parecido entre cadenas, no significado. Infiero que una memoria relevante escrita con otras palabras puede quedar afuera.\n\n**Lo que el material no aclara**\n\n- Si editar una memoria cambia su `created_at`.\n- Si el modelo puede encontrar una memoria que quedó afuera del prompt.\n- Si los 250 caracteres también limitan el resumen.\n\nMe basé solo en el texto que pegaste; no lo verifiqué contra el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10947,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1394,
+  "output_tokens_details": {
+   "thinking_tokens": 486
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10947,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1394,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10947,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10947
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

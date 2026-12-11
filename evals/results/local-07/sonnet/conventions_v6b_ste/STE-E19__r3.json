@@ -1,0 +1,47 @@
+{
+ "case": "STE-E19",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**El test detectó una falla real de aislamiento: la policy de `scheduled_runs` que queda activa es la del borrador, con `USING (true)`, y deja que cualquier workspace vea las filas de todos.**\n\n`0398_scheduled_runs_draft.sql` crea `scheduled_runs_ws` abierta. Después, `0412_scheduled_runs.sql` ve que ya existe una policy con ese nombre y no crea la correcta. Lo confirma el warning `already exists, skipped`. Como la policy tampoco tiene `WITH CHECK`, también permite escribir filas de otro workspace.\n\n**Qué hacer:** no edites 0398 ni 0412, porque las ya aplicadas no se vuelven a correr. Creá una migración nueva (`0413` o el siguiente número libre):\n\n```sql\nDROP POLICY IF EXISTS scheduled_runs_ws ON scheduled_runs;\nCREATE POLICY scheduled_runs_ws ON scheduled_runs\n  USING (workspace_id = current_setting('app.current_workspace_id')::uuid);\n```\n\nDespués corré de nuevo `pytest tuqui_core/tests/test_rls.py -q`. No probé el arreglo.\n\n**Revisá producción ya.** Si esas migraciones se aplicaron ahí, hoy puede haber datos visibles entre workspaces. No lo verifiqué; se comprueba con esta consulta:\n\n```sql\nSELECT policyname, qual, with_check FROM pg_policies WHERE tablename = 'scheduled_runs';\n```\n\nSi `qual` da `true`, está expuesto: avisá al equipo y sacá la migración nueva con prioridad.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10878,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1175,
+  "output_tokens_details": {
+   "thinking_tokens": 597
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10878,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1175,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10878,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10878
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

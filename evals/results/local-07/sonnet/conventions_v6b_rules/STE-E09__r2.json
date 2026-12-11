@@ -1,0 +1,47 @@
+{
+ "case": "STE-E09",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "El usuario autoriza en el provider, el backend canjea el `code` por tokens y los prueba contra las habilidades. **Si algunas no contestan, el usuario queda conectado igual, con un aviso de conexión parcial.** Solo si no contesta ninguna, el backend borra el token y muestra un error.\n\n**Antes de conectar**\n\nEl admin registra el server con `auth_type=oauth_per_user`. Carga `client_id`, `client_secret`, `authorize_url`, `token_url` y `scopes`.\n\n**Conexión**\n\n1. **Usuario → front:** abre `/connectors` y clickea **Connect**.\n2. **Front → backend:** llama a `GET /api/mcp-oauth/{server_id}/start`.\n3. **Backend → front:** devuelve la `authorize_url` con estos parámetros:\n   - `state`: cifrado con AES-GCM y válido por 10 minutos. Lleva `server_id`, `user_id`, `issued_at` y `nonce`. Puede sumar `code_verifier` (PKCE) y `scope_profile` (conectores de plataforma).\n   - `access_type=offline` y `prompt=consent`: Google necesita ambos para entregar un refresh token en cada autorización. Los demás providers los ignoran.\n4. **Front → provider:** redirige al usuario, que se loguea y autoriza ahí.\n5. **Provider → backend:** redirige el navegador a `/api/mcp-oauth/callback?code=...&state=...`.\n6. **Backend ↔ provider:** valida el `state`, canjea el `code` en `token_url` y guarda los tokens encriptados en `user_mcp_oauth_tokens`.\n7. **Backend → habilidades:** prueba en paralelo todas las habilitadas.\n8. **Backend → front:** redirige según el resultado.\n\n| Resultado de la prueba | Token | Redirect | Qué ve el usuario |\n|---|---|---|---|\n| Contestan todas | Se guarda | `connected={server_id}` | Conectado |\n| Contestan algunas | Se guarda | `connect_warning=<habilidades>` | Banner de conexión parcial |\n| No contesta ninguna | Se borra | `connect_error=<motivo>` | Banner de error en la card |\n\nEl destino normal es `/w/{slug}/settings/connectors`. Si el dueño es una cuenta de servicio, es `/w/{slug}/settings/members/{member_id}`.\n\nLa conexión parcial es deliberada: desconectar todo por una habilidad rota le quitaría al usuario las que sí funcionan.\n\n**Después: refresh**\n\nAl armar los toolsets, el backend ejecuta `refresh_if_expired`. Renueva el token si le quedan menos de 60 segundos.\n\n**El parámetro `resource` (RFC 8707)**\n\nViaja en la autorización, el canje y el refresh (pasos 3, 6 y refresh). El backend lo manda solo si el discovery lo guardó. Adivinarlo es peor: un servidor de autorización que lo valida rechaza valores que no reconoce.\n\n**Lo que el material no dice**\n\nSi vas a diagnosticar una conexión parcial, confirmá en el código:\n\n- si las habilidades que fallaron quedan afuera de los toolsets o se reintentan;\n- cuánto espera la prueba antes de dar una habilidad por caída;\n- qué pasa si falla el refresh.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11423,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1800,
+  "output_tokens_details": {
+   "thinking_tokens": 632
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11423,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1800,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11423,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11423
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**El ticket 140512 fue un error transitorio de la actualización a la imagen 19.0.2026.11.04.** La base ya tenía las reglas nuevas, pero el pod viejo seguía ejecutando el código anterior. Los logs revisados no muestran errores después del cambio de pod.\n\n| Hora UTC (4/11) | Qué pasó |\n|---|---|\n| 15:06:29 | Arranca el pod A |\n| 15:07:39 – 15:08:01 | Se actualizan los dos módulos y se reescriben las reglas 507 y 508, que llaman a `_get_branch_stock_root_ids` |\n| 15:08:36 – 15:08:39 | El pod A recarga el registro, y el usuario 31 recibe tres veces el error |\n| 15:08:40 | Un cron falla en el pod A igual: le falta otro método (`_cron_update_consolidation_rates`) |\n| 15:08:53 – 15:08:58 | Arranca el pod B con la imagen nueva y se apaga el A |\n| 15:09 – 15:30 | El pod B no registra errores |\n\nRecargar el registro lee las reglas nuevas de la base, pero no vuelve a importar el código Python. Por eso hoy el método figura definido y los módulos instalados.\n\n**Qué hacer con el ticket:** cerrarlo sin cambios para este cliente. Cargale producto y módulo (`stock_account_multicompany_ux`) y contestale algo así:\n\n> El error apareció mientras actualizábamos tu base, durante menos de un minuto según nuestros registros. Ya está resuelto. Si estabas cargando stock en ese momento, revisá que la carga haya quedado guardada y, si falta algo, volvé a cargarlo. Si el error aparece de nuevo, avisanos con la fecha y la hora.\n\n**Salvedades:**\n- **Hora del ticket:** dice 15:09:12, pero los errores registrados son de 15:08:37–38 y el pod B no tiene ninguno a las 15:09. Supongo que es la hora en que se envió el reporte, pero no lo verifiqué.\n- **Código anterior:** que la imagen vieja no tenía el método lo deduzco de los logs. Quise buscarlo en GitHub, pero el comando pedía aprobación y no corrió. Se confirma mirando en qué commit entró el método en `stock_account_multicompany_ux`.\n- **Después de las 15:30:** no revisé logs posteriores del 4/11 ni de otros días.\n\n**Aparte del ticket:** esto puede repetirse en cualquier actualización donde el pod viejo siga atendiendo mientras la base ya cambió. Si querés atacarlo, va como reporte separado sobre el proceso de actualización.\n\nEn esta sesión no tengo las herramientas de `tuqui-adhoc`, así que trabajé solo con tu material y no modifiqué el ticket.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 12815,
+  "cache_read_input_tokens": 46891,
+  "output_tokens": 2543,
+  "output_tokens_details": {
+   "thinking_tokens": 1392
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12815,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1018,
+    "cache_read_input_tokens": 29055,
+    "cache_creation_input_tokens": 1596,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1596
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

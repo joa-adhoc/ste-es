@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés confirmar en el código qué cuenta como «no contesta» en la prueba de humo y con qué timeout? En particular, si un timeout o un 5xx momentáneo en todas las habilidades borra los tokens igual que un rechazo de autenticación."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés confirmar en el código qué cuenta como \"no contesta\" en la prueba de humo (timeout, 401/403, 5xx) y con qué timeout? Quiero saber si una caída momentánea del provider puede borrar tokens válidos, incluidos los de alguien que ya estaba conectado y está reconectando."
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Podés confirmar en el código qué cuenta como \"no contesta\" en la prueba de humo y con qué timeout? En particular: si todas las habilidades dan timeout o 5xx por una caída momentánea, ¿se borran tokens que eran válidos, o solo se borran ante un error de autenticación (401/403)?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Podés confirmar en el código qué cuenta como «no contesta» en la prueba de humo y con qué timeout? En particular, si un timeout o un 5xx momentáneo en todas las habilidades borra los tokens igual que un rechazo de autenticación.",
+ "followup_answer": "No pude confirmarlo: el directorio de trabajo (`/tmp/ste-es-eval-jpoxuowb`) está vacío, y la búsqueda que intenté fuera de él quedó pendiente de aprobación y no corrió. **No está verificado** qué cuenta como «no contesta», con qué timeout, ni si un timeout o un 5xx borran los tokens.\n\nEl material solo dice que si ninguna habilidad contesta, el token se borra, y no distingue un 401 de un timeout o un 5xx. Si el código hace literalmente eso, una caída momentánea de todas borraría tokens válidos, pero es una inferencia.\n\nPasame la ruta del repo del backend (o pegá el handler de `/api/mcp-oauth/callback` y la función que introspecta las habilidades) y lo reviso. Hay que mirar:\n\n- **Errores capturados:** si hay un `except Exception` genérico que trata igual 401, 403, 5xx, timeout y error de red.\n- **Timeout:** si es explícito por habilidad, o el que trae por defecto el cliente HTTP o MCP.\n- **Condición de borrado:** si borra porque fallaron todas, o solo cuando el fallo es de autenticación.\n- **Tests:** si algún caso cubre «todas dan timeout o 503».\n\nSi resulta que no distingue, yo borraría los tokens solo ante un rechazo de autenticación (401, o `invalid_token`). Ante un timeout o un 5xx los conservaría y mostraría el aviso de conexión parcial, o uno de «no pudimos verificar».",
+ "followup_usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 13141,
+  "cache_read_input_tokens": 79016,
+  "output_tokens": 1143,
+  "output_tokens_details": {
+   "thinking_tokens": 313
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 13141,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 831,
+    "cache_read_input_tokens": 30758,
+    "cache_creation_input_tokens": 228,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 228
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "ddfeb1e704"
+ }
+}

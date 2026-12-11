@@ -1,0 +1,47 @@
+{
+ "case": "STE-E18",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Una memoria se guarda en la base, entra resumida al system prompt en cada turno y el modelo lee el cuerpo completo solo cuando lo necesita. Cuando hay muchas actúan dos límites distintos: uno borra y otro solo filtra. Esto sale del material que pegaste; no lo verifiqué contra el código.\n\n**Ciclo de vida**\n\n1. **Guardado:** el modelo la crea con un alcance, de usuario (personal) o de workspace (compartida con el equipo). El material no muestra la llamada de creación; infiero que es la misma tool `manage_memory`.\n2. **Inyección:** en cada turno, `_load_chat_setup` (`tuqui_core/chat/agent.py`) arma dos bloques, `Workspace memory` y `User memory`, después de `CURRENT USER` y antes del bloque de proyecto.\n3. **Encabezado:** de cada memoria va el título más el `summary`. Si no tiene `summary`, va el cuerpo hasta 250 caracteres, con `[read]` si era más largo.\n4. **Lectura a demanda:** si necesita el contenido completo, el modelo llama a `manage_memory(action='read', id=...)`.\n\n**Cuando hay muchas**\n\n| Límite | Cuándo actúa | Qué hace | ¿Se pierde? |\n|---|---|---|---|\n| Tope de 50 por usuario y 50 por workspace | Al guardar la número 51 | Borra la más vieja por `created_at`, en la misma transacción, y avisa al modelo en la respuesta de la tool | Sí |\n| Presupuesto de 12K caracteres (~3K tokens) para los encabezados | Al armar el prompt | rapidfuzz puntúa los encabezados contra el mensaje actual y deja los mejores N | No, solo queda afuera ese turno |\n\n**Cosas a mirar en el diseño**\n\n- **El borrado es por antigüedad, no por uso:** una memoria vieja que se consulta siempre se borra antes que una nueva que no sirve. En workspace, lo que guarda una persona puede desalojar lo de otra.\n- **El filtro compara texto, no significado:** rapidfuzz puede dejar afuera una memoria relevante escrita con otras palabras o en otro idioma. El material no dice cómo la encontraría el modelo en ese caso.\n- **Los ~3K tokens cubren 50 memorias, pero puede haber 100:** sumando los dos alcances, el filtro puede activarse bastante antes de llegar a los topes.\n- **Con `summary` no hay `[read]`:** según la regla descripta, el modelo no tiene señal de que el cuerpo guarda más que el resumen.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10750,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1317,
+  "output_tokens_details": {
+   "thinking_tokens": 392
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10750,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1317,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 10750,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10750
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

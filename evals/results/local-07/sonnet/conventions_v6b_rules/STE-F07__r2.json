@@ -1,0 +1,47 @@
+{
+ "case": "STE-F07",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "**Sí, podés indicar la factura al importar.** Va en `to_pay_move_line_ids/id` con el identificador externo del apunte, y al confirmar el pago se concilia contra ese apunte hasta donde alcance el importe. No lo probé importando en la base del cliente.\n\nNo pude crear los archivos porque no tengo permiso de escritura. Copiá cada bloque en un `.csv` (UTF-8).\n\n**`recibos.csv`**\n```csv\nid,partner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nimp_recibo_001,customer,inbound,REEMPLAZAR Cliente,2026-12-11,REEMPLAZAR Diario,REEMPLAZAR Método,119000.00,__export__.REEMPLAZAR_APUNTE_1,REEMPLAZAR Retención sufrida,0001-00000001,100000.00,2000.00\n```\n\n**`pagos_proveedores.csv`**\n```csv\nid,partner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nimp_pago_001,supplier,outbound,REEMPLAZAR Proveedor,2026-12-11,REEMPLAZAR Diario,REEMPLAZAR Método,119000.00,\"__export__.REEMPLAZAR_APUNTE_2,__export__.REEMPLAZAR_APUNTE_3\",REEMPLAZAR Retención aplicada,,100000.00,2000.00\n```\n\n**`cheques.csv`** (un recibo con dos cheques y un pago con un cheque propio)\n```csv\nid,partner_type,payment_type,partner_id,date,journal_id,payment_method_line_id,to_pay_move_line_ids/id,l10n_latam_new_check_ids/name,l10n_latam_new_check_ids/payment_date,l10n_latam_new_check_ids/bank_id,l10n_latam_new_check_ids/issuer_vat,l10n_latam_new_check_ids/amount,l10n_ar_withholding_line_ids/tax_id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nimp_recibo_cheque_001,customer,inbound,REEMPLAZAR Cliente,2026-12-11,REEMPLAZAR Diario cheques de terceros,REEMPLAZAR Método,__export__.REEMPLAZAR_APUNTE_4,00000101,2027-01-10,REEMPLAZAR Banco,,60000.00,REEMPLAZAR Retención sufrida,0001-00000002,100000.00,2000.00\n,,,,,,,,00000102,2027-02-10,REEMPLAZAR Banco,,59000.00,,,,\nimp_pago_cheque_001,supplier,outbound,REEMPLAZAR Proveedor,2026-12-11,REEMPLAZAR Diario cheques propios,REEMPLAZAR Método,__export__.REEMPLAZAR_APUNTE_5,00000201,2027-01-15,REEMPLAZAR Banco,,119000.00,REEMPLAZAR Retención aplicada,,100000.00,2000.00\n```\n\n**Cómo completarlos**\n- Reemplazá todo lo que dice `REEMPLAZAR`, además de los importes, fechas y números de ejemplo.\n- Para los identificadores de las facturas, andá a Contabilidad › Apuntes contables. Filtrá la factura y la cuenta a cobrar (recibos) o a pagar (proveedores), y exportá con «compatible con importación».\n- Varias facturas van en la misma celda, separadas por coma.\n- Un segundo cheque o retención va en una fila nueva, con los datos del pago vacíos.\n- En cheques no va `amount`, porque se calcula con la suma. El banco y el CUIT vacíos salen del cliente.\n\n**Antes de importar todo, probá con un registro de cada tipo y revisalo en borrador**\n- **Deudas:** tiene que figurar solo la factura que indicaste. Completá siempre esa columna: el sistema puede cargar toda la deuda abierta. Si después cambiás cliente, compañía o tipo, la recalcula.\n- **Retenciones a proveedores:** el sistema las calcula solo según la posición fiscal. Fijate que las importadas no queden duplicadas ni pisadas; si el cálculo ya sale bien, borrá esas cuatro columnas.\n- **Importes:** supuse que `amount` y los cheques van netos de retención (121.000 de factura, menos 2.000). Confirmalo en la prueba.\n- **Nombres de columnas:** los de adentro de cheques y retenciones (`name`, `payment_date`, `base_amount`, etc.) los puse según lo que sé de Odoo. El material no trae los nombres técnicos.\n- **Métodos de pago:** si el mismo nombre existe en varios diarios, usá `payment_method_line_id/id` con el identificador externo.\n\nLos pagos quedan en borrador, así que la conciliación ocurre recién cuando los confirmás. Estos archivos cubren cheques nuevos, no la entrega a proveedores de cheques de terceros que ya tenés en cartera.\n\nEn esta sesión tampoco tengo disponible `tuqui-adhoc`, así que no consulté las reglas de la empresa para Odoo. Para darlo de alta, usá `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 17141,
+  "cache_read_input_tokens": 80100,
+  "output_tokens": 8060,
+  "output_tokens_details": {
+   "thinking_tokens": 3161
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 17141,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2484,
+    "cache_read_input_tokens": 33154,
+    "cache_creation_input_tokens": 1823,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1823
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 6,
+ "is_error": false
+}

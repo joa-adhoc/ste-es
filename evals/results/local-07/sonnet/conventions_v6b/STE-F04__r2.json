@@ -1,0 +1,47 @@
+{
+ "case": "STE-F04",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 2,
+ "result": "No le daría la razón al error: según el material, ese usuario **debería poder ver** las facturas de Sur y no poder modificarlas. Lo que parece fallar es el mensaje al abrir la factura, no el libro mayor.\n\n- **Criterio del módulo:** la ayuda del campo sucursal dice que quien no es de la sucursal puede ver, pero no publicar ni modificar. Las reglas de `account_multi_store` sobre diarios, asientos y pagos no restringen la lectura.\n- **Causa probable (hipótesis, no verificada):** el filtro que el módulo agrega en la búsqueda de diarios. Sirve para que Norte no vea el diario de Sur en listas y selectores, pero en Odoo 18 creo que la lectura de un registro también pasa por esa búsqueda. Al abrir algo que necesita datos del diario del punto 22, daría \"no tiene permiso para leer\".\n- **Por qué en la 16 andaba:** creo que ahí la lectura no pasaba por ese filtro. Si es así, no es que hayan reforzado los permisos a propósito, sino un efecto del cambio de versión.\n\nPara confirmarlo:\n\n1. **Traceback del error**, para ver qué modelo y qué operación fallan. Si es `account.journal` en lectura, la hipótesis se sostiene. Si es escritura o creación, o es otro modelo, hay que buscar por otro lado.\n2. **En una copia de la base**, con el mismo usuario, abrir esa factura desde el libro mayor de Contabilidad y tocar «Ver asientos». Si falla igual, el problema no es del reporte de seguimiento.\n3. **Código de `fetch` en la 16 y la 18**, para cerrar la diferencia entre versiones.\n\nSi se confirma, el arreglo va en `account_multi_store`: que el filtro siga ocultando el diario al elegirlo, pero no impida leerlo desde una factura. No le sumaría la sucursal Sur al usuario, porque le daría también permiso para modificar.\n\n\"Si no ve, que no vea en ningún lado\" se puede pedir, pero es cambiar el criterio, no corregir un error. El propio código advierte que bloquear la lectura de diarios rompe pantallas en todos los lugares que los usan.\n\nAl cliente le diría: «Pudimos reproducirlo. Estamos revisando por qué le impide abrir la factura; todavía no es una conclusión que sea un tema de permisos de su usuario».\n\nNo tengo `tuqui-adhoc` disponible en esta sesión, así que trabajé solo con tu material. Para darlo de alta, la guía es `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 12736,
+  "cache_read_input_tokens": 46934,
+  "output_tokens": 2702,
+  "output_tokens_details": {
+   "thinking_tokens": 1658
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12736,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1305,
+    "cache_read_input_tokens": 29098,
+    "cache_creation_input_tokens": 1474,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1474
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

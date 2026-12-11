@@ -1,0 +1,47 @@
+{
+ "case": "STE-E14",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 1,
+ "result": "Los insights salen de un armado de contexto seguido de tres etapas (planificar, investigar y sintetizar), y terminan en 0 a 2 teasers que se guardan (upsert) en la tabla `insights`. El material no dice qué dispara la corrida diaria.\n\n## Etapas\n\n**0. Context Assembler** (`context_assembler.py`)\n- Hace 6 consultas en paralelo, bajo los permisos (RLS) del usuario:\n  - perfil del workspace\n  - perfil del usuario\n  - memoria compartida del workspace\n  - memoria personal\n  - conversaciones de los últimos 7 días (título y último mensaje, sin resumir con LLM)\n  - datos ya mostrados en los últimos 14 días, para no repetirlos\n- **Entrega al Planner:** un markdown de unos 2 a 4 mil tokens.\n\n**1. Planner** (`planner.py`)\n- Un LLM (Gemini Flash según el diagrama, configurable con `insights_planner_model`) decide qué vale la pena investigar.\n- **Entrega al Investigator:** de 0 a N hipótesis, cada una con un registro. También devuelve `silence_reason`.\n\n**2. Investigator** (`investigator.py`)\n- Un agente investiga cada hipótesis con herramientas de solo lectura, sin las que requieren aprobación.\n- El registro define cuánto puede gastar:\n\n| Registro | Iteraciones | Llamadas a herramientas | Razonamiento |\n|---|---|---|---|\n| `dato` / `celebracion` | 4 | 6 | minimal |\n| `observacion` | 8 | 15 | low |\n| `alerta` / `analisis` | 12 | 25 | medium |\n\n- Investiga hasta 3 hipótesis a la vez, y cada una dispone de `(watchdog_sec - 30) / n_hipótesis` de tiempo.\n- **Entrega al Synthesizer:** los hallazgos (`InvestigationFindings`).\n\n**3. Synthesizer y controles** (`synthesizer.py`, `guards.py`)\n- Un LLM redacta los teasers a partir de los hallazgos. Después pasan por tres controles en orden:\n  1. **Regex:** rechaza texto de relleno o inventado, como \"cliente A\", \"seguramente\" o \"[nombre]\".\n  2. **Coincidencia con la investigación:** cada entidad y cada número del teaser tienen que aparecer en los resúmenes del Investigator (`partial_ratio >= 75`, comparación aproximada).\n  3. **LLM juez:** usa el mismo modelo con temperatura cero y dice si el teaser está respaldado.\n- **Entrega a la tabla:** los teasers que pasan.\n\n## Cuándo no muestra nada\n\n- **El Planner no devuelve hipótesis.** Es un silencio válido y no se generan teasers.\n- **El Synthesizer no produce teasers**, ya que el rango es de 0 a 2.\n- **Los controles rechazan todos.** Queda `debug_note=\"synth_all_rejected: ...\"`.\n\nSi el juez falla por un problema de infraestructura, el teaser **pasa**. En ese caso solo lo filtraron los dos primeros controles.\n\nEl material no dice qué pasa si falla una consulta de contexto, el Planner o el Synthesizer, ni si una investigación agota su tiempo o sus topes. Para saber si esos casos también terminan sin teasers hay que mirar el código.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11392,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 1635,
+  "output_tokens_details": {
+   "thinking_tokens": 445
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11392,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1635,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11392,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11392
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

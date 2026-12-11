@@ -1,0 +1,47 @@
+{
+ "case": "STE-E06",
+ "arm": "conventions_v6b_rules",
+ "arm_hash": "5dc7160609",
+ "model": "sonnet",
+ "run": 2,
+ "result": "La causa más probable es que los dos worktrees usan **la misma base local**, y una migración de la rama de tu compañero borró o renombró columnas que tu código todavía lee. El `conftest` aplica migraciones al correr los tests, así que la base queda con la mezcla de las dos ramas.\n\n**Confirmalo** buscando en su worktree la columna que nombra el error:\n\n```bash\ngrep -rn \"<columna>\" /ruta/al/otro-worktree --include='*.sql'\n```\n\nSi aparece en un `DROP COLUMN` o `RENAME COLUMN`, es eso.\n\n**Arreglo: una base propia para tu worktree**\n\n1. Copiá el ejemplo en tu worktree:\n   ```bash\n   cp tuqui_core/.env.test.local.example tuqui_core/.env.test.local\n   ```\n2. En ese archivo, apuntá la URL de la base a una con nombre propio. Si esa base todavía no existe, creala.\n3. Armá el esquema desde cero con `make migrate-reset` (tarda unos 3 segundos).\n4. Corré los tests con `make test`, que carga ese archivo.\n\n⚠️ **Antes del paso 3, revisá a qué base apunta.** `make migrate-reset` la vacía. El material solo asegura que los targets de test leen `.env.test.local`, no que `migrate-reset` lo haga. Miralo en el `Makefile`: si apunta a la compartida, borrás los datos que también usa tu compañero.\n\nNo uses `npx supabase db reset`: aborta por los prefijos de migración repetidos.\n\n**El lock es otra cosa.** Evita que dos corridas se pisen al mismo tiempo, pero no separa esquemas. Con tu base propia ya no deberías tener este error, aunque vas a seguir esperando el lock. Para correr en paralelo con tu compañero, necesitás además:\n\n- un `REDIS_URL` con un índice propio (ni 0 ni 15) en `.env.test.local`;\n- un `TEST_LOCK` distinto.\n\nSi solo separás la base, dejá el lock como está.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11327,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1439,
+  "output_tokens_details": {
+   "thinking_tokens": 724
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11327,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1439,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11327,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11327
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

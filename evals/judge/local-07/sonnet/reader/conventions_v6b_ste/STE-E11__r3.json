@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod (el deploy de `main`) tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo tiene, ¿la migración se saltea sin registrarse y queda pendiente hasta que alguien active el flag, o falla el deploy?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod (el deploy de `main`) tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo tiene, ¿dónde lo verifico o activo, y qué pasa con la migración: se saltea sin registrarse y corre en un deploy posterior?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿Prod (el servicio que despliega `main`) tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Y si no lo tiene, ¿la migración se saltea en silencio y queda pendiente para otro deploy, o falla el deploy?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "¿Prod (el deploy de `main`) tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1`? Si no lo tiene, ¿la migración se saltea sin registrarse y queda pendiente hasta que alguien active el flag, o falla el deploy?",
+ "followup_answer": "**No sé si prod tiene el flag, porque el material no lo dice. Si no lo tiene, según la documentación la migración se saltea sin registrarse y el runner no hace fallar el deploy.** Queda pendiente y se aplica en el próximo deploy de `main` que corra con el flag. Activar la variable no alcanza si después no corre el runner.\n\nEl riesgo es que el deploy salga en verde y la columna siga en prod. Si tu código nuevo ya no la llena y es `NOT NULL` sin valor por defecto, los `INSERT` van a fallar.\n\nPara confirmarlo antes de mergear, mirá las variables del servicio en el environment de producción de Railway, o corré esto cambiando `<servicio>` (y `production` si el environment se llama distinto):\n\n```bash\nrailway variables --service <servicio> --environment production | grep MIGRATIONS_ALLOW_DESTRUCTIVE\n```\n\nQue se saltee sin fallar lo saco de la documentación, no del código. Para cerrarlo, revisá en `tuqui_core/db/migrate.py` qué hace cuando encuentra `-- destructive: true` sin permiso.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11882,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 956,
+  "output_tokens_details": {
+   "thinking_tokens": 560
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11882,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 956,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11882,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11882
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "09846a03af"
+ }
+}

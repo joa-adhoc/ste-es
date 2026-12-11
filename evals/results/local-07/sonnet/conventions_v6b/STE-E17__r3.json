@@ -1,0 +1,47 @@
+{
+ "case": "STE-E17",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "La excepción no llega cruda al modelo: `_wrap_tool` (en `agent.py`) la atrapa y la devuelve como resultado de la tool, en forma de texto con una clase de error. Esto sale de tu material; no miré el código.\n\n**Del error al modelo**\n\n1. La tool tira una excepción.\n2. `_wrap_tool` la atrapa:\n   - si es un `ToolError`, usa su `error_class` y su `message`;\n   - si es otra (Python o httpx), `classify_unknown(exc)` le asigna una `ErrorClass`.\n3. El modelo recibe `exc.for_llm()`:\n\n   ```\n   [TOOL_ERROR class=X]: mensaje\n   ```\n\nLas clases son `TRANSIENT`, `RATE_LIMIT`, `PERMISSION`, `CONNECTION`, `ODOO_NOT_CONNECTED`, `INVALID_INPUT`, `NOT_FOUND`, `CONTEXT_OVERFLOW` y `FATAL`. Ojo con dos: `CONNECTION` es que Odoo está caído, y `ODOO_NOT_CONNECTED` es que nadie lo conectó para esa ejecución (faltan credenciales).\n\n**Cómo se corta el reintento**\n\n`DoomLoopGuard` (en `guards.py`) cuenta los fallos por la combinación de tool, argumentos y clase de error. Al tercero igual, `_wrap_tool` devuelve `FATAL` e impide más llamadas idénticas.\n\nLo que se desprende de esa regla:\n\n- **Cambiar algo reinicia la cuenta para ese caso:** con otros argumentos u otra clase de error, es un contador distinto.\n- **Cualquier éxito borra todos los contadores:** si el modelo intercala una llamada que funciona entre los reintentos, nunca llega a 3.\n- **Odoo caído o sin conectar:** en estos dos casos el corte abarca varias tools, cada caso con su propio aviso.\n\n**Lo que el material no aclara**\n\n- Cómo se hace el corte entre tools, si la clave incluye el nombre de la tool.\n- Cómo bloquea la siguiente llamada antes de ejecutarla, si la clave incluye la clase de error, que se conoce recién cuando falla.\n- Si `retry_after_seconds` llega al modelo (el formato de `for_llm()` no lo muestra) o si alguien lo usa para esperar.\n- Qué ve la persona en la pantalla del chat; solo describe lo que ve el modelo.\n\nLas tres primeras se resuelven leyendo `_wrap_tool` y `DoomLoopGuard`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 10978,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1525,
+  "output_tokens_details": {
+   "thinking_tokens": 608
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 10978,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1525,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 10978,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 10978
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

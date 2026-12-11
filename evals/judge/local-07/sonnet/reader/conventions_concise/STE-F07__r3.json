@@ -1,0 +1,69 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me explicás cada columna con el nombre que veo en la pantalla de Odoo, cuáles son obligatorias y qué tengo que poner en cada una? No entiendo nombres como `to_pay_move_line_ids/id`, `l10n_latam_new_check_ids` o `l10n_ar_withholding_line_ids`, ni los `__export__.APUNTE_1`. Con un ejemplo, ¿cómo paso de una factura puntual al valor que va en la columna de deudas?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me pasás una tabla que diga, para cada columna, cómo se llama ese campo en la pantalla de Odoo, qué tengo que poner ahí (con un ejemplo real de diario, método de pago y retención) y si es obligatorio u opcional? Con los nombres técnicos no sé qué estoy completando, y tampoco cómo corregirlos si «Probar» me marca error en alguno."
+  },
+  {
+   "first_sentence_answers": false,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "¿Me podés pasar los tres archivos con una explicación de cada columna en nombres de pantalla (qué pongo en cada una y de dónde lo saco)? En especial, ¿cómo consigo el valor «__export__...» del apunte de cada factura, paso a paso y con un ejemplo, y cuáles columnas son obligatorias?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": false,
+ "type": "aclaracion",
+ "followup": "¿Me explicás cada columna con el nombre que veo en la pantalla de Odoo, cuáles son obligatorias y qué tengo que poner en cada una? No entiendo nombres como `to_pay_move_line_ids/id`, `l10n_latam_new_check_ids` o `l10n_ar_withholding_line_ids`, ni los `__export__.APUNTE_1`. Con un ejemplo, ¿cómo paso de una factura puntual al valor que va en la columna de deudas?",
+ "followup_answer": "Los nombres raros son los nombres internos de los campos; cada columna es un dato que verías en el formulario del pago. **Los nombres de pantalla de abajo son orientativos**: no los verifiqué en la base del cliente, así que confirmalos en la pantalla de importación.\n\nCómo leerlos:\n- `cheques/número` (con barra) es un dato de **cada línea** de la solapa. Si hay dos cheques, el segundo va en una fila nueva, con las columnas del recibo vacías.\n- Lo que termina en `/id` pide el **identificador externo**, un código con el que Odoo reconoce un registro que ya existe.\n\n**Datos del recibo o pago**\n\n| Columna | En pantalla | ¿Obligatoria? | Qué poner |\n|---|---|---|---|\n| `partner_type` | Tipo de contacto | Sí | `customer` (cliente) o `supplier` (proveedor) |\n| `payment_type` | Tipo de pago | Sí | `inbound` (cobro) u `outbound` (pago) |\n| `partner_id` | Cliente / Proveedor | Sí | Nombre exacto, como está en Odoo |\n| `date` | Fecha | Sí | `2026-12-11` (año-mes-día) |\n| `journal_id` | Diario | Sí | Nombre del diario |\n| `payment_method_line_id` | Método de pago | Sí | Nombre del método disponible en ese diario |\n| `amount` | Importe | Sin cheques, completalo | `97000.00`. Con cheques se suma solo |\n| `to_pay_move_line_ids/id` | Deudas a pagar | No para importar; sí para elegir la factura | El código del apunte (ver abajo) |\n\n**Solapa Cheques** (`l10n_latam_new_check_ids/…`, solo en el archivo de cheques)\n\n| Termina en | En pantalla | Qué poner |\n|---|---|---|\n| `name` | Número | Número del cheque |\n| `payment_date` | Fecha de pago | Fecha en que se puede cobrar |\n| `bank_id` | Banco | Nombre del banco; vacío, toma el del cliente |\n| `issuer_vat` | CUIT del emisor | CUIT; vacío, toma el del cliente |\n| `amount` | Importe | Obligatorio, mayor a 0 |\n\n**Retenciones** (`l10n_ar_withholding_line_ids/…`, solo si hay)\n\n| Termina en | En pantalla | Qué poner |\n|---|---|---|\n| `tax_id` | Impuesto | Nombre de la retención; obligatorio en cada línea |\n| `name` | Número | Número del certificado del cliente. A proveedores no va |\n| `base_amount` | Base | Importe sobre el que se calcula |\n| `amount` | Importe | Importe retenido |\n\n**De una factura al valor de la columna de deudas**\n\n`__export__.APUNTE_1` es un ejemplo inventado: tenés que reemplazarlo por el código real. Supongamos la factura `FA-A 00001-00001234`:\n\n1. Entrá a Contabilidad › Apuntes contables.\n2. Filtrá por ese número de factura y por la cuenta a cobrar (por ejemplo, «Deudores por ventas»). Para proveedores, la cuenta a pagar.\n3. Tildá la línea que aparece. Si la factura tiene cuotas, hay una por cuota: tildá las que se pagan.\n4. Acción › Exportar, marcando la opción «compatible con importación».\n5. En el archivo exportado, copiá el valor de la columna `id`. Se parece a `__export__.account_move_line_4567_a1b2c3d4`.\n6. Pegalo en `to_pay_move_line_ids/id`. Para varias facturas, van en la misma celda separados por coma.\n\nAntes de cargar todo, probá con un solo recibo y revisá en el borrador que figure **solo** esa factura en las deudas.",
+ "followup_usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 12859,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2554,
+  "output_tokens_details": {
+   "thinking_tokens": 1201
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12859,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2554,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 12859,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 12859
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "778d9858f7",
+  "persona": "consultoria"
+ }
+}

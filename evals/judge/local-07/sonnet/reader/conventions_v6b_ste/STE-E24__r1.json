@@ -1,0 +1,68 @@
+{
+ "reads": [
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "Mi PR ya está mergeado y tiene las dos cosas juntas: ¿el workflow separa solo el `DROP COLUMN` al tren siguiente? Si no, ¿qué hago exactamente antes del jueves a las 9 para que `members.lang` no se borre en ese tren? ¿Revierto el `DROP` en staging con otro PR?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "aclaracion",
+   "followup": "Si el DROP está en el mismo PR que ya mergeé a staging, ¿el workflow lo frena o sale junto con el código el jueves? Y si no lo frena, ¿cómo lo saco de staging antes del tren: revierto esa migración con otro PR, y hasta qué hora tengo?"
+  },
+  {
+   "first_sentence_answers": true,
+   "needs_followup": true,
+   "type": "dato",
+   "followup": "¿El workflow separa solo el DROP COLUMN al tren siguiente, o tengo que separarlo yo? Si el DROP ya quedó mergeado en staging junto con el código, ¿qué hago concretamente (revert y PR aparte) y antes de qué hora, para que no salga el jueves junto con el resto?"
+  }
+ ],
+ "needs_followup": true,
+ "first_sentence_answers": true,
+ "unanimous_followup": true,
+ "unanimous_first": true,
+ "type": "dato",
+ "followup": "Mi PR ya está mergeado y tiene las dos cosas juntas: ¿el workflow separa solo el `DROP COLUMN` al tren siguiente? Si no, ¿qué hago exactamente antes del jueves a las 9 para que `members.lang` no se borre en ese tren? ¿Revierto el `DROP` en staging con otro PR?",
+ "followup_answer": "**No des por hecho que lo separa: el extracto no lo dice, y no pude leer `release-train.yml`** porque acá no está el repo. Salvo que ese archivo muestre lo contrario, sacá el `DROP` de staging antes del jueves a las 9:00.\n\nNo reviertas todo el PR. Hacé uno nuevo que saque solo el borrado:\n\n1. Desde `origin/staging`, quitá la migración con el `DROP COLUMN members.lang`. Si está en el mismo archivo que el `ADD` de `locale`, borrá solo esa sentencia. El código que ya no usa `lang` queda.\n2. Mergealo a staging antes del jueves a las 9:00, con el CI verde. Un CI rojo frena ese tren, pero el `DROP` seguiría en staging para el siguiente.\n3. Cuando confirmes que el código ya está en `main`, mergeá otro PR con el `DROP`, antes del martes a las 9:00. Si el tren del jueves se saltea, esperá: no lo mergees por fecha.\n\nAntes de mergear, revisá:\n\n- **Base de staging:** si la migración ya corrió ahí, sacar el archivo no recupera `lang`. Además, la herramienta puede darla por aplicada y no volver a correrla. Poné el `DROP` posterior como migración nueva, que tolere que la columna ya no exista (`DROP COLUMN IF EXISTS`, si tu base lo soporta).\n- **Inserts:** si `lang` es `NOT NULL` y no tiene valor por defecto, el código nuevo va a fallar al insertar mientras la columna exista.\n- **Datos:** si `locale` reemplaza a `lang`, copiá los valores antes de borrarla, incluidos los que escriba la versión vieja durante el deploy.\n\n**Chequeá la fecha ya:** mi sistema dice que hoy es viernes 11/12. Si es así y mergeaste el miércoles 9, el tren del jueves 10 ya pasó. En ese caso, mirá si el `DROP` corrió en prod antes de hacer cualquier otra cosa.",
+ "followup_usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 12062,
+  "cache_read_input_tokens": 46830,
+  "output_tokens": 1611,
+  "output_tokens_details": {
+   "thinking_tokens": 766
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 12062,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 731,
+    "cache_read_input_tokens": 28994,
+    "cache_creation_input_tokens": 904,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 904
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "key": {
+  "reader_model": "sonnet",
+  "reads": 3,
+  "answer": "7ec67968d1"
+ }
+}

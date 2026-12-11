@@ -1,0 +1,47 @@
+{
+ "case": "STE-F01",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**El error del ticket 140512 fue transitorio, causado por la actualización del 4/11, y los logs no muestran que haya seguido después.** No hace falta cambiar código.\n\nEsta sesión no tiene acceso a `tuqui-adhoc`, así que no consulté la base ni los logs: me baso en lo que pegaste. Para que pueda consultarlos, hay que dar de alta el MCP (te guía `adhoc-way-guide`).\n\n**Qué pasó (4/11, hora UTC)**\n1. El pod A arrancó a las 15:06:29, todavía con el código anterior.\n2. La actualización de módulos cambió la base. A las 15:08:01 las reglas 507 y 508 pasaron a llamar a `_get_branch_stock_root_ids`.\n3. El pod A recargó el registro y leyó las reglas nuevas. Recargar el registro no vuelve a importar el código Python, así que el método no existía en ese proceso.\n4. El usuario 31 recibió el error tres veces, entre las 15:08:37 y las 15:08:38.\n5. El pod B arrancó a las 15:08:53 con la imagen nueva y el pod A empezó a apagarse a las 15:08:58.\n\nEl cron de cotizaciones falló a las 15:08:40 por el mismo desfase, con otro método. Conviene confirmar que haya vuelto a correr bien, porque eso no está en el material.\n\n**Un dato que no cierra:** el ticket marca el error a las 15:09:12, cuando el pod A ya se estaba apagando y el pod B no registra errores. Supongo que es la hora del reporte y no la del error, pero no lo verifiqué.\n\n**Qué haría con el ticket**\n- Cargar el módulo `stock_account_multicompany_ux` y cerrarlo una vez que respondan.\n- Avisar a quien maneja los despliegues: el pod viejo siguió atendiendo con la base ya actualizada, y eso puede repetirse en otras actualizaciones.\n\n**Respuesta sugerida para el cliente**\n> Hola. El error se produjo mientras se estaba actualizando el sistema, el 4/11 cerca de las 12:08 (hora argentina). Fue momentáneo y en los registros posteriores, hasta las 12:30, no vimos errores. Te pedimos que revises si lo que estabas cargando en ese momento quedó guardado; si falta, podés volver a cargarlo. Si el error te vuelve a aparecer, avisanos con la hora.\n\nNo modifiqué nada en el ticket ni le escribí al cliente.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11302,
+  "cache_read_input_tokens": 46878,
+  "output_tokens": 2221,
+  "output_tokens_details": {
+   "thinking_tokens": 1260
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11302,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2139,
+    "cache_read_input_tokens": 29042,
+    "cache_creation_input_tokens": 96,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 96
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

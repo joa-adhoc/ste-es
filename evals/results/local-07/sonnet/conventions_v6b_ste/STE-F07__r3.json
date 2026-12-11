@@ -1,0 +1,47 @@
+{
+ "case": "STE-F07",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 3,
+ "result": "Sí, podés indicar qué factura salda cada recibo, con la columna `to_pay_move_line_ids/id`. No pude crear los archivos porque no tengo permiso de escritura en la carpeta. Copiá cada bloque en un archivo `.csv` (UTF-8, separado por comas).\n\n**`recibos.csv`** (sin cheques)\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id/id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id/id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\ncustomer,inbound,NOMBRE DEL CLIENTE,2026-12-11,DIARIO,ID_METODO,118000,\"ID_APUNTE_1,ID_APUNTE_2\",ID_IMPUESTO_1,NRO_CERTIFICADO_1,100000,2000\n,,,,,,,,ID_IMPUESTO_2,NRO_CERTIFICADO_2,100000,1000\n```\n\n**`pagos_proveedores.csv`** (sin cheques)\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id/id,amount,to_pay_move_line_ids/id,l10n_ar_withholding_line_ids/tax_id/id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\nsupplier,outbound,NOMBRE DEL PROVEEDOR,2026-12-11,DIARIO,ID_METODO,118000,ID_APUNTE_1,ID_IMPUESTO,,100000,3000\n```\n\n**`cheques.csv`** (un recibo con dos cheques y un pago con uno; no lleva `amount` porque se suma de los cheques)\n```csv\npartner_type,payment_type,partner_id,date,journal_id,payment_method_line_id/id,to_pay_move_line_ids/id,l10n_latam_new_check_ids/name,l10n_latam_new_check_ids/payment_date,l10n_latam_new_check_ids/bank_id,l10n_latam_new_check_ids/issuer_vat,l10n_latam_new_check_ids/amount,l10n_ar_withholding_line_ids/tax_id/id,l10n_ar_withholding_line_ids/name,l10n_ar_withholding_line_ids/base_amount,l10n_ar_withholding_line_ids/amount\ncustomer,inbound,NOMBRE DEL CLIENTE,2026-12-11,DIARIO,ID_METODO,ID_APUNTE,00000001,2027-01-15,BANCO,CUIT_EMISOR,50000,ID_IMPUESTO,NRO_CERTIFICADO,100000,2000\n,,,,,,,00000002,2027-02-15,BANCO,CUIT_EMISOR,68000,,,,\nsupplier,outbound,NOMBRE DEL PROVEEDOR,2026-12-11,DIARIO,ID_METODO,ID_APUNTE,00000003,2027-01-15,,,118000,ID_IMPUESTO,,100000,3000\n```\n\n**Cómo completarlos**\n- Los valores en mayúsculas y los importes son de ejemplo.\n- Cada retención o cheque extra va en una fila abajo, con los datos del recibo o pago vacíos.\n- **Factura a saldar:** en Contabilidad › Apuntes contables, filtrá la factura y la cuenta a cobrar o a pagar, y exportá con «compatible con importación». El identificador de esa exportación va en `to_pay_move_line_ids/id`.\n- **Método de pago e impuesto:** usá el identificador externo, porque los nombres pueden repetirse. Lo podés sacar exportando un pago ya cargado.\n\n**Antes de confirmar**\n- **Revisá las deudas de cada borrador.** Odoo puede cargar toda la deuda abierta del cliente o proveedor, sobre todo si dejás la columna vacía o cambiás el cliente. Al confirmar, conciliaría contra facturas que no querías.\n- **Retenciones a proveedores:** Odoo las calcula solo según la posición fiscal. No sé si las importadas se respetan, se pisan o se duplican. Si querés el cálculo automático, borrá las columnas de retención. El número lo pone Odoo al confirmar.\n\n**No verificado:** no probé ninguna importación. Los nombres técnicos de las columnas de cheques y retenciones no están en tu material; los puse según lo que conozco de Odoo 18. Tomé `amount` como el importe sin las retenciones. Probá primero con un registro de cada tipo en una base de prueba: los pagos quedan en borrador y ahí podés revisarlos.\n\nTampoco tengo `tuqui-adhoc` conectado en esta sesión, así que no consulté las reglas de la empresa. Para darlo de alta, usá `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 16068,
+  "cache_read_input_tokens": 79273,
+  "output_tokens": 6388,
+  "output_tokens_details": {
+   "thinking_tokens": 2401
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16068,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1856,
+    "cache_read_input_tokens": 32339,
+    "cache_creation_input_tokens": 1565,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1565
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 5,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-E10",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El chat primero mira si el workspace permite escribir ese modelo y después resuelve permitir, bloquear o preguntar. En tu primer caso **se ejecuta sin preguntar**; por webhook, la preferencia del miembro no cuenta y **vale el \"ask\" del admin**.\n\n**Orden de decisión** (gana la primera regla que aplica):\n\n0. **Write Models** (Settings → Write Models): si el modelo no permite la operación, se bloquea y no se mira nada más.\n1. **`deny` del workspace:** se bloquea. Ninguna preferencia personal lo levanta.\n2. **Preferencia personal** del usuario en ese workspace: si existe, gana. Se saltea en `exposure`, `webhook` y `scheduled`.\n3. **`allow` o `ask` del workspace.**\n4. **Valor por defecto:** pregunta si el recurso tiene `approval` (`\"ask\"` o `\"always\"`) y permite si no. En tools de conector sin declaración en el REGISTRY, se usan la heurística de verbos y las annotations MCP.\n\nSi el resultado es permitir, o preguntar y el usuario acepta, la tool se ejecuta y queda en `tool_usage_log`.\n\n**Admin en \"ask\", miembro en \"allow\"** (chat con su identidad): da **ALLOW** por la regla 2. El \"ask\" del admin no es un piso, solo el `deny` lo es. Si el admin necesita que ese miembro no pueda saltearse la pregunta, con este orden no hay forma: solo puede bloquear la tool con `deny`.\n\n**Agent por webhook:** da **ASK** por la regla 3, aunque el turno corra con la identidad prestada de ese mismo miembro y tenga \"allow\" guardado.\n\nEl material no dice qué pasa con un ASK en un webhook, donde puede no haber nadie para contestar: no sé si queda pendiente, se rechaza o falla. Eso hay que mirarlo en el código antes de contar con que ese agent ejecute la tool. Tampoco contrasté el resto con el código; la explicación sale del texto que pegaste, que apunta a `tuqui_core/chat/permissions.py:evaluate_permission`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11300,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1333,
+  "output_tokens_details": {
+   "thinking_tokens": 581
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11300,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1333,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11300,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11300
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_concise",
+ "arm_hash": "b0c0501a3b",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Odoo no intenta borrar la recepción 412 (WH/IN/00098).** Intenta borrar una recepción vacía que crea en el mismo momento de confirmar, y `stock_ux` no se lo permite.\n\n**Qué pasa**\n1. La orden se confirmó, se recibió, se canceló y volvió a borrador (todo el 11/11).\n2. Al confirmar de nuevo, Odoo crea una recepción nueva.\n3. Como las 2 unidades ya están recibidas en la 412, la nueva queda sin movimientos y Odoo la borra.\n4. «Recepciones» tiene `block_picking_deletion` activo, así que salta el error y se revierte todo.\n\nPor eso el ID cambia (415, 416) y ninguno existe: cada intento consume un número que no se recupera. El punto 3 lo infiero de los datos y del comportamiento estándar; no leí el código que genera los movimientos ni lo reproduje.\n\n**Cómo regularizar**\n\nAntes, confirmar con el cliente para qué canceló la orden. Si quería corregir precio, cantidad o proveedor, volver a confirmarla no resuelve eso.\n\nSi solo hay que dejarla confirmada, probar primero en una copia de la base:\n1. Con autorización del cliente, desactivar «Bloquear eliminación de traslados» en «Recepciones».\n2. Confirmar P00231.\n3. Reactivar la opción enseguida, porque afecta a todos los traslados de ese tipo.\n4. Verificar:\n   - La orden queda como Orden de compra.\n   - La única recepción es la 412, sin pendientes.\n   - La línea sigue en 2 recibidas y 2 facturadas.\n   - El stock no cambió y la factura sigue contabilizada.\n\nLa fecha de confirmación de la orden va a pasar a ser la del día en que se haga.\n\nNo hace falta devolver ni tocar la 412, cancelar la factura, cambiar cantidades ni crear otra orden.\n\n**Para producto**\n- **Bloqueo en `stock_ux`:** frena también la limpieza interna de Odoo. Conviene evaluar que permita borrar traslados en borrador y sin movimientos que Odoo crea al confirmar.\n- **Cancelación:** queda por revisar por qué se pudo cancelar una orden con la recepción hecha. No leí ese código y no sé si la factura ya existía a las 13:26.\n\nEn esta sesión no tengo `tuqui-adhoc`, así que revisé solo con el material que pegaste, sin consultar la base ni el ticket. Para darlo de alta está la skill `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11048,
+  "cache_read_input_tokens": 17845,
+  "output_tokens": 2552,
+  "output_tokens_details": {
+   "thinking_tokens": 1648
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11048,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2552,
+    "cache_read_input_tokens": 17845,
+    "cache_creation_input_tokens": 11048,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11048
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

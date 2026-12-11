@@ -1,0 +1,47 @@
+{
+ "case": "STE-F03",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 1,
+ "result": "**El traslado que Odoo intenta borrar es una recepción vacía que crea en ese mismo intento de confirmar, no la WH/IN/00098.** Sale de cruzar los datos con el código que describe el material; no lo reproduje.\n\n**Por qué pasa**\n1. La orden se confirmó, se recibieron las 2 unidades y después se canceló y se volvió a borrador (11/11, 13:26 y 13:27).\n2. Al confirmarla de nuevo, Odoo crea una recepción. Como las 2 unidades ya están recibidas, queda sin movimientos y Odoo la borra.\n3. «Recepciones» tiene activado «Bloquear eliminación de traslados», así que `stock_ux` frena el borrado y se deshace toda la confirmación.\n\nPor eso el número cambia (415, 416) y ninguno existe: cada intento fallido consume un número nuevo.\n\n**Cómo regularizar (probarlo antes en una copia de la base)**\n1. En Inventario → Configuración → Tipos de operación → Recepciones, desactivar «Bloquear eliminación de traslados».\n2. Confirmar P00231.\n3. Volver a activar la opción enseguida.\n4. Verificar que la orden siga con 2 recibidas y 2 facturadas, que solo tenga la WH/IN/00098 y que la factura no haya cambiado.\n\nNo hace falta devolver mercadería, tocar la factura ni duplicar la orden. Al confirmar, la fecha de confirmación va a quedar con la de ese día. Si la compra requiere aprobación, puede quedar «Por aprobar».\n\n**Para contestarle al cliente**\n> El error aparece porque la orden se canceló y se volvió a borrador cuando la mercadería ya estaba recibida. Al confirmarla otra vez, el sistema intenta generar y descartar una recepción vacía, y una configuración de seguridad lo impide. Su recepción WH/IN/00098 no es la que se intenta borrar. Vamos a probar la corrección en una copia antes de aplicarla en su base.\n\n**Pendiente**\n- **Producto:** `stock_ux` no debería frenar el borrado de una recepción vacía en borrador que genera el propio Odoo. Conviene reportarlo, porque puede repetirse con cualquier orden en esta situación.\n- **Sin revisar:** por qué se pudo cancelar una orden con la recepción hecha, y si la factura ya estaba contabilizada en ese momento. No cambia la regularización, pero sí cómo evitar que se repita.\n\nNo tuve acceso a `tuqui-adhoc` en esta sesión, así que la revisión sale solo del material que pegaste. Para darlo de alta, pedime la guía de `adhoc-way-guide`.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11231,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2665,
+  "output_tokens_details": {
+   "thinking_tokens": 1718
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11231,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2665,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11231,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11231
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

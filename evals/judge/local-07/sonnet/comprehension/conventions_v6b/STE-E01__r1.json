@@ -1,0 +1,17 @@
+{
+ "answers": [
+  "Va en `supabase/migrations/NNNN_descripcion.sql`, y el archivo se crea con `supabase migration new <nombre>`. El texto aclara que ese comando suele generar un prefijo con fecha y hora en vez de `NNNN_`, así que conviene fijarse cómo se llaman las migraciones existentes en el repo.",
+  "Una columna `workspace_id uuid NOT NULL`, RLS activado con `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` y una policy (por ejemplo `mi_tabla_workspace_isolation`) con `USING (workspace_id = current_setting('app.current_workspace_id')::uuid)`. Un índice sobre `workspace_id` es opcional, solo si hace falta. En el mismo PR también van el test de aislamiento en `tuqui_core/tests/test_rls.py` y el modelo Pydantic.",
+  "Porque al abrir el PR el preview aplica la migración sobre la base real de staging, no sobre una copia, y el registro de migraciones es por nombre de archivo (si se renombra, se vuelve a aplicar). Entonces la migración tiene que poder correr varias veces sin error. Además, si la tabla ya existe en staging, `IF NOT EXISTS` saltea el `CREATE TABLE` y no toma columnas nuevas; lo mismo pasa con la policy si mantiene el nombre."
+ ],
+ "grades": [
+  "correct",
+  "correct",
+  "correct"
+ ],
+ "key": {
+  "model": "sonnet",
+  "answer": "ac2b242b8f",
+  "control": "cb1718959b"
+ }
+}

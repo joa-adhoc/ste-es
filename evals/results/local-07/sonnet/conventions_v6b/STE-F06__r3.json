@@ -1,0 +1,47 @@
+{
+ "case": "STE-F06",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "El cliente **no tiene personalizaciones en esto**, y **no hay tarea ni borrador sobre este error en 18**. Entre 16 y 18 la validación es igual; lo que cambió es cómo se carga la sesión.\n\n**16 contra 18** (`account_cashbox_l10n_latam_check`)\n\n| | 16 | 18 |\n|---|---|---|\n| Se guarda la sesión | Sí | No |\n| Cuándo se calcula | Al abrir; la pone si hay una sola abierta | Se recalcula al cambiar el diario destino, y se borra la elegida |\n| Qué sesiones ofrece | Las abiertas del usuario en la compañía | Solo las de cajas que manejan el diario destino |\n\nEn las dos, si el usuario requiere sesión y el asistente no la tiene, sale «Your user requires to use payment session on each tranfer».\n\n**Qué puede estar pasando (hipótesis mías, sin probar)**\n- El usuario no tiene abierta una sesión de una caja que maneje el diario destino.\n- Eligió la sesión y después cambió el diario, y se le borró.\n- Como en 18 no se guarda, la sesión elegida a mano se pierde al confirmar. Para descartarlo, hay que mirar cómo se calcula el campo y probar con un usuario con dos sesiones abiertas.\n\nEl cambio de `l10n_latam_check_ux` se actualizó en la base esa misma mañana, pero no se ve por qué afectaría este control.\n\n**Personalizaciones:** no hay módulos a medida ni campos manuales, y las tres vistas del asistente son estándar. No se revisaron reglas de acceso ni acciones automatizadas sobre las sesiones de caja.\n\n**Dónde se trató**\n- [41002, Cashbox - Transferencia de cheques](https://www.adhoc.inc/odoo/project.task/41002) (2023): nació el asistente y en las pruebas salió este mismo error, en 16.\n- [41003, Indicar sesión en transferencia masiva](https://www.adhoc.inc/odoo/project.task/41003) (2023): pedido relacionado.\n- [41005, elegir la sesión antes que el diario](https://www.adhoc.inc/odoo/project.task/41005) (19): dice que en 18 «se elegía la sesión y el diario se ajustaba». No coincide con el código actual de 18, donde cambiar el diario borra la sesión.\n- [41006, el segundo pago no recibe la sesión](https://www.adhoc.inc/odoo/project.task/41006): es de otro cliente.\n- [41004, método de pago del diario destino](https://www.adhoc.inc/odoo/project.task/41004): es el cambio de `l10n_latam_check_ux`. Ahí está el único borrador de spec que aparece, todavía marcado «Borrador» aunque ya está en producción (18.0.2026.09.24).\n- [41001, Sesiones de caja v16](https://www.adhoc.inc/odoo/project.task/41001): origen del módulo.\n\nSi querés, te redacto la tarea para este error en 18.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11452,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 2935,
+  "output_tokens_details": {
+   "thinking_tokens": 1873
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11452,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2935,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11452,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11452
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}

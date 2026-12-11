@@ -1,0 +1,47 @@
+{
+ "case": "STE-E02",
+ "arm": "conventions_v6b",
+ "arm_hash": "265007a9db",
+ "model": "sonnet",
+ "run": 3,
+ "result": "**Con el cliente solo no alcanza.** Aunque la descripción la vea únicamente la SPA, el backend tiene que guardar y devolver el mapa de idiomas. Lo que sí puede quedar solo en el cliente es elegir qué idioma mostrar. No tengo el repo en esta sesión, así que esto sale de la guía que pegaste y no está verificado contra el código.\n\n**1. Mirá qué ya existe.** La guía cita `0201_platform_connectors_description_i18n.sql`, así que la columna probablemente ya esté creada. Mirá también quién lee la descripción:\n\n```bash\ncat supabase/migrations/0201_platform_connectors_description_i18n.sql\ngrep -rn \"platform_connectors\" --include=*.py --include=*.ts --include=*.tsx .\n```\n\n**2. Migración**, solo si la columna no está. La `description` actual no se toca y sirve de último fallback:\n\n```sql\nALTER TABLE platform_connectors ADD COLUMN description_i18n JSONB;\n```\n\n**3. API**, siempre. Usá las funciones de `tuqui_core/i18n.py`:\n- **Al leer:** devolvé `description` y `description_i18n` (pasado por `decode_i18n`) con el mapa entero, sin filtrar por idioma.\n- **Al escribir:** aceptá `description_i18n` y pasalo por `normalize_i18n_keys`.\n\n**4. Front**, donde se muestra:\n\n```ts\nlocalizedField(row.description_i18n, row.description, i18n.language)\n```\n\n**5. Editor:** dos campos, ES y EN. Al guardar, mandá solo las claves con texto y copiá `es || en` en `description`:\n\n```ts\nconst description_i18n = Object.fromEntries(\n  Object.entries({ es, en }).filter(([, v]) => v.trim())\n);\nconst payload = { description_i18n, description: es || en };\n```\n\nLa referencia es `AdminAgentEditorPage.tsx:95-115`.\n\n**6. Resolver en el backend**, solo si la descripción también entra a un prompt, a un mail o sale por MCP. El `grep` del paso 1 es el punto de partida para saberlo. En ese caso:\n- El idioma sale de `resolve_response_language(workspace_id, user_id)`, no de `Accept-Language`.\n- La cadena es la misma que en el front: idioma exacto → `en` → `description`.\n- Si la SPA pasa a recibir el texto ya resuelto por el servidor, el `queryKey` de react-query tiene que incluir el idioma.\n\nNo des por hecho que a los conectores los consume solo la SPA: si el modelo usa la descripción para decidir qué herramienta llamar, te toca también el paso 6.",
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 11809,
+  "cache_read_input_tokens": 47045,
+  "output_tokens": 2122,
+  "output_tokens_details": {
+   "thinking_tokens": 1010
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11809,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1701,
+    "cache_read_input_tokens": 29209,
+    "cache_creation_input_tokens": 436,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 436
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 2,
+ "is_error": false
+}

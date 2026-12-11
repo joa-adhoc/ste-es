@@ -1,0 +1,47 @@
+{
+ "case": "STE-E11",
+ "arm": "conventions_v6b_ste",
+ "arm_hash": "e4949fd86c",
+ "model": "sonnet",
+ "run": 2,
+ "result": "Poné la línea `-- destructive: true` cerca del inicio del archivo. Así el preview de tu PR no borra la columna de la base de staging, que comparte con el servicio de staging.\n\n```sql\n-- destructive: true\nALTER TABLE mi_tabla DROP COLUMN mi_columna;\n```\n\nCon esa línea, esto pasa en cada lugar:\n\n| Dónde | ¿Se aplica? |\n|---|---|\n| CI (postgres del workflow, stack e2e, pytest) | Sí, son bases efímeras con el permiso activado |\n| Preview del PR en Railway | No. Hereda el permiso de staging, pero la rama no es `staging` ni `main` |\n| Tu base local con `make migrate` | No |\n| Deploy de `staging` o `main` después del merge | Sí, si ese entorno tiene `MIGRATIONS_ALLOW_DESTRUCTIVE=1` |\n\nDonde se saltea, no queda registrada en `_migrations`, así que un deploy posterior que cumpla las condiciones la aplica.\n\nAntes de mergear, mirá esto:\n\n- **Prod:** el material no dice que prod tenga `MIGRATIONS_ALLOW_DESTRUCTIVE=1` ni desde qué rama se deploya. Confirmalo en Railway. Sin el permiso, la migración se saltea y la columna sigue ahí.\n- **Preview y local:** tu código nuevo corre con la columna todavía presente. Si es `NOT NULL` sin valor por defecto, los `INSERT` que ya no la mandan van a fallar.\n- **Otros PRs abiertos:** cuando se aplique en staging, los previews con código que todavía usa la columna se pueden romper, porque comparten esa base.\n- **Cambios aditivos:** si el PR también agrega algo, ponelo en otro archivo sin la marca. Así el preview lo aplica, y ojo que lo aplica sobre la base de staging.",
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 11198,
+  "cache_read_input_tokens": 17836,
+  "output_tokens": 1405,
+  "output_tokens_details": {
+   "thinking_tokens": 731
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11198,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1405,
+    "cache_read_input_tokens": 17836,
+    "cache_creation_input_tokens": 11198,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 11198
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "num_turns": 1,
+ "is_error": false
+}
